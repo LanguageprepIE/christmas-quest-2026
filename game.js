@@ -3,7 +3,7 @@ import { missions } from './missions.js?v=repairs-1';
 import { el, button } from './dom.js';
 import { playClip, startSound, stopClip, setMusic } from './audio.js';
 import { stateFor } from './state.js';
-import { openStudio } from './studio.js?v=repairs-1';
+import { openStudio } from './studio.js?v=postcard-1';
 import { evidence, illustration } from './challenge-art.js';
 import { catalog } from './studio-catalog.js';
 

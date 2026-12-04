@@ -1,6 +1,7 @@
 import { el, button } from './dom.js';
 import { bases, catalog, clamp, globe, groups, insideGlobe, readDesign, themes } from './studio-catalog.js';
 import { handleRadius, handles, height, hits, loadArt, paint, width } from './studio-render.js';
+import { setupPostcardExport } from './postcard-export.js';
 
 const assetPath = group => './assets/studio/' + group + '.png';
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -43,8 +44,9 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
       edit(() => { design.items = []; selected = -1; });
     }
   },mainActions);
-  const download = button('Download competition postcard (PNG)',exportCard,mainActions,'gold');
-  button('Back to village',showMap,mainActions);
+  const postcard = setupPostcardExport(mainActions, view, exportCanvas,
+    () => 'Christmas-Quest-2026-'+(state.code.replace(/[^\w-]+/g,'-')||'class')+'.png');
+  button('Back to village',()=>{postcard.reset();showMap();},mainActions);
   const status = el('p','','studio-status');
   status.setAttribute('role','status');
   view.append(status);
@@ -128,7 +130,7 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
   message.onchange=()=>edit(()=>{design.message=message.value;});
   messageLabel.append(message);
   finish.append(baseLabel,snowLabel,messageLabel);
-  button('Edit class details',editDetails,finish);
+  button('Edit class details',()=>{postcard.reset();editDetails();},finish);
   tools.append(finish);
 
   function announce(text) { status.textContent=text; }
@@ -154,7 +156,7 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
     base.value=design.base;
     snow.checked=design.snow;
     message.value=design.message;
-    download.disabled=!crest || design.items.some(item=>!atlases[catalog[item.asset].group]);
+    postcard.prepare.disabled=!crest || design.items.some(item=>!atlases[catalog[item.asset].group]);
     draw();
   }
 
@@ -200,7 +202,12 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
   }
 
   function snapshot() { return {design:clone(design),selected}; }
-  function persist() { state.globe=design; save(); refresh(); }
+  function persist() {
+    postcard.reset();
+    state.globe=design;
+    save();
+    refresh();
+  }
   function record(before) {
     if(JSON.stringify(before.design)===JSON.stringify(design)) {refresh();return;}
     past.push(before);
@@ -270,10 +277,10 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
     move(deltas[event.key]);
   };
 
-  function exportCard() {
-    if (download.disabled || gesture) return;
+  function exportCanvas() {
+    if (gesture) return;
     if(!state.teacher || !state.code) {
-      announce('Add the teacher and class details before downloading.');
+      announce('Add the teacher and class details before preparing the postcard.');
       return;
     }
     const output=el('canvas');
@@ -281,16 +288,10 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
     output.width=width*scale;
     output.height=height*scale;
     const exportCtx=output.getContext('2d');
-    if (!exportCtx) return announce('The browser could not create the PNG.');
+    if (!exportCtx) return;
     exportCtx.scale(scale,scale);
     paint(exportCtx,design,atlases,crest,school,state);
-    const link=el('a');
-    link.download='Christmas-Quest-2026-'+(state.code.replace(/[^\w-]+/g,'-')||'class')+'.png';
-    link.href=output.toDataURL('image/png');
-    document.body.append(link);
-    link.click();
-    link.remove();
-    announce('Postcard ready. Look in your browser’s downloads.');
+    return output;
   }
 
   refresh();

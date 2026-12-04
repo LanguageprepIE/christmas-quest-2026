@@ -50,3 +50,21 @@ In [repository Pages settings](https://github.com/LanguageprepIE/christmas-quest
 The full 16-challenge route was exercised in desktop Chromium and WebKit with an iPad Mini profile. Checks included a wrong answer and hint, reveal, returning to a saved challenge, both school welcomes and farewells, replayable audio, reaching the studio, pointer and button placement, themes, download and restoring saved artwork. The 375 px layout and migration from the earlier storage format were also checked. These checks used desktop and touch emulation.
 
 The redesigned studio was tested in Chrome for Testing and Playwright WebKit across both school editions. Mouse and touch gestures in Chrome covered direct dragging, resize and rotation. WebKit covered the same direct mouse gestures, plus touch selection and the labelled controls. Both engines exercised layer order, flipping, duplication, deletion, undo, redo, background preservation, browser persistence and a selection-free 2820 × 2400 PNG. Physical iPad Safari remains unverified.
+
+## The village repair edition
+
+Each challenge switches on one repair indicator. Completing a mission relights its part of the village. Restore all five locations to unlock the studio. The challenge bank uses 21 repairs across the existing five stops and preserves saved stars and artwork.
+
+| Stop | Audit of the previous challenges | Repairs in the new edition |
+| --- | --- | --- |
+| The Christmas Cinema | Kept Scrooge’s visitor order. Reworked the Home Alone props and replaced the plot-summary question about The Polar Express. | Absurd film listing, illustrated title rebus, two-take visual difference, booking order. |
+| The Elves’ Workshop | Kept the mislabelled parcels. Replaced the repeating pattern and weight sort. | Clickable shelf search, replayable visual memory shutter, label deduction and dispatch timeline logic. |
+| Christmas FM | Kept the sleigh-bell identification and both traditional melodies. Replaced the two straightforward name-that-tune prompts. | Reversed Jingle Bells waveform, sped-up Silent Night, kitchen-percussion Deck the Halls, sleigh bells and a three-ending listening patch. |
+| Christmas Around the World | Kept the Australian summer and Spanish grapes. Replaced the cake and simple date questions. | GPS repairs covering Japanese fried chicken, the Australian summer, the Spanish New Year and Dingle’s Wren’s Day. |
+| The Christmas Post Office | Kept the postbox cipher, scrambled letter and kindness riddle. | Added an illustrated parcel-routing mystery. |
+
+Christmas FM recordings are local arrangements of traditional public-domain tunes, made by the repository’s audio script. The reversed recording is a waveform reversal and the faster cue preserves pitch. Both have written hints, and the normal versions are available after solving. The five Alan Ace emergency briefings are recorded MP3s with transcripts.
+
+Cultural references: [JNTO](https://www.japan.travel/en/blog/finding-new-traditions-with-christmas-and-new-year-s-eve-in-japan/), [Spain’s tourism board](https://www.spain.info/en/discover-spain/new-years-eve-spain/), [Dingle Peninsula](https://www.dingle-peninsula.ie/what-s-happening/item/december-26-wren-s-day.html).
+
+The studio uses indexed, transparent PNG sprite sheets for both the catalogue and its canvas. An existing WebP serves as a fallback if a PNG fails. The two school entry pages version their scripts during this deployment. A category becomes available for placement only after its art has loaded, and the postcard waits for all the art used on it.

@@ -1,9 +1,11 @@
 import { schools, introduction } from './schools.js';
-import { missions } from './missions.js';
+import { missions } from './missions.js?v=repairs-1';
 import { el, button } from './dom.js';
 import { playClip, startSound, stopClip, setMusic } from './audio.js';
 import { stateFor } from './state.js';
-import { openStudio } from './studio.js';
+import { openStudio } from './studio.js?v=repairs-1';
+import { evidence, illustration } from './challenge-art.js';
+import { catalog } from './studio-catalog.js';
 
 const schoolId = document.body.dataset.school;
 const school = schools[schoolId];
@@ -94,7 +96,7 @@ function field(form, label, name, value, example, size) {
 
 function home(settings = false) {
   const panel = screen(settings ? 'Class details' : 'The Lost Magic of Christmas',
-    settings ? 'These details appear on your class’s competition postcard.' : 'Five missing stars. One winter village. A Christmas adventure for your whole class.',
+    settings ? 'These details appear on your class’s competition postcard.' : 'Five missing stars. One village in chaos. Can your class get Christmas working again?',
     settings ? '' : 'hero');
   if (!settings) {
     const brand = el('p', 'Christmas Quest 2026', 'eyebrow');
@@ -143,7 +145,9 @@ function home(settings = false) {
 }
 
 function showMap() {
-  const panel = screen('The winter village', 'Choose a place to visit. Talk through each clue and agree on an answer together.', 'village');
+  const all = state.done.length === 5;
+  const panel = screen('The winter village', all ? 'Christmas is back! The whole village is lit.' :
+    'Pick a place to repair. Discuss the evidence and agree what to do together.', 'village');
   const meter = el('div', '', 'meter');
   meter.append(el('span', '★'.repeat(state.done.length) + '☆'.repeat(5 - state.done.length), 'stars'),
     el('span', state.done.length + ' of 5 stars restored'));
@@ -152,13 +156,18 @@ function showMap() {
   mapIntro.append(...panel.children, meter);
   panel.append(mapIntro);
 
-  const map = el('div', '', 'map');
+  const map = el('div', '', 'map repair-map' + (all ? ' fully-restored' : ''));
+  const lighting = el('div', '', 'village-lighting');
+  lighting.setAttribute('aria-hidden', 'true');
+  map.append(lighting);
   missions.forEach((mission, index) => {
     const done = state.done.includes(index);
     const stop = button('', () => missionEntry(index), map, 'stop stop-' + mission.id + (done ? ' restored' : ''));
     const symbol = el('span', done ? '★' : mission.icon, 'map-icon');
     symbol.setAttribute('aria-hidden', 'true');
-    stop.append(symbol, el('strong', mission.name), el('small', done ? mission.star + ' Star restored' : state.progress[mission.id] ? 'Continue mission' : 'Visit'));
+    if (done) lighting.append(el('span', '✦', 'village-lamp lamp-' + mission.id));
+    stop.append(symbol, el('strong', mission.name), el('small', done ? 'Back in service' : state.progress[mission.id] ?
+      state.progress[mission.id] + ' repairs made' : mission.subtitle));
   });
   panel.append(map);
 
@@ -181,13 +190,13 @@ function showMap() {
 
 function missionEntry(index) {
   const mission = missions[index];
-  const panel = screen(mission.name, mission.star + ' Star · ' + mission.challenges.length + ' challenges', 'mission ' + mission.id);
+  const panel = screen(mission.name, mission.subtitle + ' · ' + mission.challenges.length + ' repairs', 'mission ' + mission.id);
   panel.append(el('p', mission.intro, 'story'));
   const step = state.done.includes(index) ? 0 : savedStep(mission);
   const actions = el('div', '', 'actions');
   button(step ? 'Continue mission' : 'Start mission', () => challenge(index, step), actions, 'gold');
   button('Back to village', showMap, actions);
-  narration(panel, mission.id, 'Play mission introduction', mission.intro);
+  narration(panel, 'repair-' + mission.id, 'Play the emergency briefing', mission.intro);
   panel.append(actions);
 }
 
@@ -199,16 +208,35 @@ function savedStep(mission) {
 function challenge(index, step) {
   const mission = missions[index];
   const question = mission.challenges[step];
-  const panel = screen(mission.name, 'Challenge ' + (step + 1) + ' of ' + mission.challenges.length, 'challenge ' + mission.id);
+  const panel = screen(mission.name, mission.subtitle + ' · Repair ' + (step + 1) + ' of ' + mission.challenges.length, 'challenge ' + mission.id);
+  const gauges = el('p', '', 'repair-gauge');
+  for (let i=0; i<mission.challenges.length; i++) gauges.append(el('span',i<step?'◆':'◇',i<step?'lit':''));
+  gauges.setAttribute('aria-hidden','true');
+  panel.append(gauges);
+  if (mission.id === 'fm') {
+    const dial = el('p','Signal unstable','radio-signal');
+    dial.setAttribute('role','status');
+    panel.append(dial);
+  }
   panel.append(el('h2', question.prompt, 'question'));
   if (question.props) {
     const props = el('ul', '', 'props');
     question.props.forEach(prop => props.append(el('li', prop)));
     panel.append(props);
   }
+  if (question.illustrations) {
+    const pictures = el('div','','clue-rebus');
+    question.illustrations.forEach(id=>pictures.append(illustration(id,true)));
+    panel.append(pictures);
+  }
   if (question.audio) button('Play or replay the sound', () => hear(question.audio), panel, 'audio-clue');
+  if (question.samples) {
+    const clips = el('div','','actions sample-buttons');
+    question.samples.forEach((clip,i)=>button('Listen to '+question.options[i],()=>hear(clip),clips));
+    panel.append(clips);
+  }
 
-  const choices = el('div', '', 'answers');
+  const choices = el('div', '', question.board ? 'answers clue-board' : 'answers');
   const selected = el('ol', '', 'sequence');
   const feedback = el('p', '', 'feedback');
   feedback.setAttribute('role', 'status');
@@ -216,7 +244,7 @@ function challenge(index, step) {
   const hint = el('details');
   hint.append(el('summary', question.audio ? 'Read a written clue' : 'Show a hint'), el('p', question.hint));
   const actions = el('div', '', 'actions');
-  const next = button(step === mission.challenges.length - 1 ? 'Recover the star' : 'Next challenge', () => {
+  const next = button(step === mission.challenges.length - 1 ? 'Recover the star' : 'Next repair', () => {
     if (step + 1 === mission.challenges.length) complete(index);
     else challenge(index, step + 1);
   }, actions, 'gold');
@@ -242,7 +270,9 @@ function challenge(index, step) {
     const help = remaining > 0
       ? 'You can reveal the answer after ' + remaining + (remaining === 1 ? ' more miss.' : ' more misses.')
       : 'You can keep trying or reveal the answer.';
-    showFeedback('retry', 'Not quite. ' + retry + ' ' + help);
+    const mishap = ['The elf has filed that under “nearly”.','The machine made a noise of mild disagreement.','The reindeer requests a second opinion.'];
+    showFeedback('retry', mishap[(misses-1)%mishap.length] + ' ' + retry + ' ' + help);
+    if (sound) { stopClip(); playClip('repair-retry', {explicit:false}); }
   }
 
   function finish(revealed = false) {
@@ -253,13 +283,24 @@ function challenge(index, step) {
     const answerButtons = choices.querySelectorAll('button');
     if (!question.sequence) answerButtons[question.answer].classList.add('correct-choice');
     answerButtons.forEach(b => { b.disabled = true; });
-    const result = revealed
-      ? (question.sequence ? 'Here’s the correct order. ' : 'The answer is ' + question.options[question.answer] + '. ')
-      : 'Correct! Well done, team. ';
+    const result = revealed ? 'Repair walkthrough. ' : question.repair + '! ';
     showFeedback(revealed ? 'revealed' : 'correct', result + question.explanation);
+    gauges.children[step].textContent='◆';
+    gauges.children[step].classList.add('lit');
+    if (mission.id==='fm') {
+      panel.classList.add('radio-repaired');
+      panel.querySelector('.radio-signal').textContent='Signal clear';
+    }
+    if (question.repaired) {
+      button('Play the repaired recording',()=>hear(question.repaired),actions);
+    }
+    if (sound) {
+      stopClip();
+      playClip(question.repaired || 'star', {explicit:false});
+    }
     reveal.hidden = true;
     next.hidden = false;
-    next.focus();
+    next.focus({preventScroll:true});
     if (!state.done.includes(index) && step + 1 < mission.challenges.length) {
       state.progress[mission.id] = step + 1;
       save();
@@ -269,7 +310,8 @@ function challenge(index, step) {
   if (question.sequence) {
     choices.append(el('p', 'Choose one item at a time, starting with the first.', 'sequence-instruction'), selected);
   }
-  question.options.forEach((option, i) => button(option, event => {
+  question.options.forEach((option, i) => {
+    const choice = button(option, event => {
     if (question.sequence) {
       if (question.sequence[picked] === i) {
         selected.append(el('li', option));
@@ -285,12 +327,36 @@ function challenge(index, step) {
       } else incorrect(event.currentTarget);
     } else if (question.answer === i) finish();
     else incorrect(event.currentTarget);
-  }, choices));
+    }, choices);
+    if (question.board) {
+      choice.prepend(illustration(question.board[i]));
+      choice.setAttribute('aria-label',option + ' · ' + catalog[question.board[i]].name);
+    }
+  });
 
   const reveal = button('Reveal the answer', () => finish(true), actions);
   reveal.hidden = true;
   button('Back to village', showMap, actions);
-  panel.append(choices, feedback, hint, actions);
+  if (question.memory) {
+    const board=evidence(question.memory);
+    choices.hidden=true;
+    const shutter=button('Close the camera frame and answer',()=>{
+      board.hidden=!board.hidden;
+      choices.hidden=!board.hidden;
+      shutter.textContent=board.hidden?'Reopen the camera frame':'Close the camera frame and answer';
+    },panel);
+    panel.insertBefore(board,shutter);
+  }
+  if (question.before) {
+    const comparison = el('div','','clue-comparison');
+    const first = el('div');
+    first.append(el('h3','Take 1'),evidence(question.before));
+    const second = el('div');
+    second.append(el('h3','Take 2'),choices);
+    comparison.append(first,second);
+    panel.append(comparison);
+  } else panel.append(choices);
+  panel.append(feedback,hint,actions);
 }
 
 function complete(index) {
@@ -304,6 +370,7 @@ function complete(index) {
   const star = el('div', '★', 'reward-star');
   star.setAttribute('aria-hidden', 'true');
   panel.append(star, el('p', all ? 'All five stars are back. Your class has unlocked Snow Globe Studio.' : state.done.length + ' of 5 stars restored.'));
+  if (all) panel.classList.add('village-finale');
   const actions = el('div', '', 'actions');
   if (all) button('Open the studio gift', () => { celebration = true; studio(); }, actions, 'gold');
   button('Return to village', showMap, actions, all ? '' : 'gold');

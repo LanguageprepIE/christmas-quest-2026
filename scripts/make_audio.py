@@ -83,3 +83,35 @@ for i, chord in enumerate(chords):
     score.extend((start + beat, chord[index], 1.15, .16, "bell")
                  for beat, index in [(.2, 3), (1.05, 4), (1.9, 5), (2.65, 4)])
 render("lanterns", 32, score)
+
+# Christmas FM fault bank. Manufactured locally from traditional melodies.
+def transform(source, destination, effect):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(OUT / (source + ".mp3")),
+                    "-af", effect, "-codec:a", "libmp3lame", "-b:a", "48k",
+                    str(OUT / (destination + ".mp3"))],check=True)
+
+
+transform("jingle-bells", "fm-reverse", "areverse")
+transform("silent-night", "fm-fast", "atempo=1.38")
+deck = [(67,1.5),(65,.5),(64,1),(62,1),(60,1),(62,1),(64,1),(60,1),
+        (62,.5),(64,.5),(65,.5),(62,.5),(64,1.5),(62,.5),(60,1),(59,1),(60,2)]
+tune("fm-deck",deck,.38)
+pots=[]
+position=.12
+for i,(pitch,beats) in enumerate(deck):
+    pots.append((position,pitch,.32,.49,"jingle"))
+    pots.append((position,pitch+12,.12,.17,"jingle"))
+    if i%2==0:
+        pots.append((position,38+i%3,.12,.14,"jingle"))
+    position+=beats*.38
+render("fm-pots",position+.3,pots)
+opening=[(55,1),(60,1),(60,.5),(62,.5),(60,.5),(59,.5),(57,2),
+         (57,1),(57,1),(62,1),(62,.5),(64,.5),(62,.5),(60,.5),(59,2)]
+ending=[(55,1),(55,1),(64,1),(64,.5),(65,.5),(64,.5),(62,.5),(60,1),(57,1),
+        (55,.5),(55,.5),(57,1),(62,1),(59,1),(60,2)]
+tune("fm-wish",opening+ending,.33)
+tune("fm-cut",opening,.33)
+tune("fm-ending-a",[(pitch-3,beats) for pitch,beats in ending],.33)
+tune("fm-ending-b",ending,.33)
+tune("fm-ending-c",[(pitch+2 if i%3==0 else pitch,beats) for i,(pitch,beats) in enumerate(ending)],.33)
+render("repair-retry",.9,[(.03,76,.3,.28,"jingle"),(.18,71,.34,.24,"bell"),(.34,67,.3,.19,"bell")])

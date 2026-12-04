@@ -2,7 +2,7 @@ import { el, button } from './dom.js';
 import { bases, catalog, clamp, globe, groups, insideGlobe, readDesign, themes } from './studio-catalog.js';
 import { handleRadius, handles, height, hits, loadArt, paint, width } from './studio-render.js';
 
-const assetPath = group => './assets/studio/' + group + '.webp';
+const assetPath = group => './assets/studio/' + group + '.png';
 const clone = value => JSON.parse(JSON.stringify(value));
 const limit = 180;
 
@@ -10,9 +10,10 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
   let design = readDesign(state);
   let selected = -1;
   let gesture = null;
-  let loaded = false;
   let crest;
   const atlases = {};
+  const fetching = new Set();
+  const unavailable = new Set();
   const past = [], future = [];
 
   const wrapper = el('div','','globe-editor');
@@ -54,6 +55,7 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
   const categoryButtons = groups.map(([id,label]) => button(label,()=>{
     group = id;
     showCatalog();
+    if (!atlases[id]) loadCategory(id);
   },tabBar));
   tools.append(el('h2','Decorations'),el('p','Choose a decoration to add it to the globe.'),tabBar,cards);
   showCatalog();
@@ -152,7 +154,7 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
     base.value=design.base;
     snow.checked=design.snow;
     message.value=design.message;
-    download.disabled=!loaded;
+    download.disabled=!crest || design.items.some(item=>!atlases[catalog[item.asset].group]);
     draw();
   }
 
@@ -161,9 +163,15 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
     categoryButtons.forEach((node,i)=>node.setAttribute('aria-pressed',String(groups[i][0]===group)));
     cards.replaceChildren();
     const category=group;
+    const image=atlases[category];
+    if (!image) {
+      cards.append(el('p',unavailable.has(category)
+        ? 'Choose this category again to retry its illustrations.' : 'Loading illustrations…'));
+      return;
+    }
     names.forEach((name,index)=>{
       const art=el('span','','globe-thumbnail');
-      art.style.backgroundImage='url("'+new URL(assetPath(category),import.meta.url)+'")';
+      art.style.backgroundImage='url("'+image.src+'")';
       art.style.backgroundPosition=(index%3*50)+'% '+(Math.floor(index/3)*50)+'%';
       const node=button('',()=>add(category+'-'+index),cards);
       node.append(art,el('span',name));
@@ -263,7 +271,7 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
   };
 
   function exportCard() {
-    if (!loaded || gesture) return;
+    if (download.disabled || gesture) return;
     if(!state.teacher || !state.code) {
       announce('Add the teacher and class details before downloading.');
       return;
@@ -286,8 +294,26 @@ export function openStudio({panel,state,save,school,showMap,editDetails}) {
   }
 
   refresh();
-  Promise.all([
-    loadArt('./assets/'+school.crest).then(image=>{crest=image;}),
-    ...groups.map(([id])=>loadArt(assetPath(id)).then(image=>{atlases[id]=image;draw();}))
-  ]).then(()=>{loaded=true;refresh();}).catch(()=>announce('Some artwork could not load. Reopen the studio to try again.'));
+  loadArt('./assets/'+school.crest).then(image=>{crest=image;}).catch(()=>announce('The school crest could not load. Reopen the studio to retry.'))
+    .finally(refresh);
+  for (const [id] of groups) loadCategory(id);
+
+  function loadCategory(id) {
+    if (fetching.has(id)) return;
+    fetching.add(id);
+    const retry = unavailable.delete(id);
+    if (retry && group===id) showCatalog();
+    const reload = retry ? '?retry='+Date.now() : '';
+    loadArt(assetPath(id)+reload).catch(()=>loadArt(assetPath(id).replace('.png','.webp')+reload))
+      .then(image=>{
+        atlases[id]=image;
+        if (group===id) showCatalog();
+        if (retry) announce('Illustrations ready.');
+        refresh();
+      }).catch(()=>{
+        unavailable.add(id);
+        if (group===id) showCatalog();
+        announce('Some illustrations could not load. Choose the affected category to retry.');
+      }).finally(()=>fetching.delete(id));
+  }
 }

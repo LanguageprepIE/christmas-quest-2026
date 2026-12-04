@@ -226,3 +226,54 @@ input { width: 100%; margin-top: .2rem; }
   .globe-editor { grid-template-columns:1fr; }
   .globe-view { position:static; }
 }
+
+.repair-gauge { display:flex; gap:.45rem; margin:.25rem 0 1rem; color:#b3c9d5; font-size:1.55rem; }
+.repair-gauge .lit { color:#ffd887; text-shadow:0 0 .7rem #ffba59; }
+.clue-board { width:min(100%,36rem); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; margin:.45rem 0 .8rem; }
+.clue-board .clue-cell,.clue-board button { display:flex; flex-direction:column; align-items:center; padding:.25rem; min-width:0; border-radius:.6rem; }
+.clue-cell { background:#203648; }
+.clue-art { display:block; width:100%; max-width:110px; aspect-ratio:1; background-size:300% 300%; background-repeat:no-repeat; }
+.clue-rebus { display:flex; gap:.65rem; margin:.5rem 0; }
+.clue-rebus .clue-art { background-color:#203648; border:1px solid #6c8499; border-radius:.6rem; }
+.sample-buttons { margin:.6rem 0; }
+.repair-map .village-lighting { position:absolute; inset:0; pointer-events:none; background:#051224a8; }
+.repair-map .stop { z-index:1; }
+.village-lamp { position:absolute; inset:0; color:transparent;
+  background:url('./assets/village.webp') center / 100% 100% no-repeat;
+  clip-path:ellipse(14% 19% at var(--x) var(--y));
+}
+.village-lamp::after { content:'✦'; position:absolute; left:var(--x); top:calc(var(--y) - 13%);
+  color:#fff2b0; text-shadow:0 0 16px #ffb84c; font-size:1.8rem; transform:translateX(-50%); }
+.lamp-cinema { --x:18%; --y:36%; }
+.lamp-workshop { --x:49%; --y:28%; }
+.lamp-fm { --x:83%; --y:35%; }
+.lamp-world { --x:79%; --y:68%; }
+.lamp-post { --x:19%; --y:69%; }
+.fully-restored .village-lighting { background:radial-gradient(ellipse at 50% 46%,#ffb84932,transparent 70%); }
+.radio-repaired .repair-gauge .lit,.village-finale .reward-star { animation:repair-spark 850ms ease-out; }
+.village-finale { box-shadow:inset 0 0 85px #edba582d,0 0 40px #edba5833; }
+@keyframes repair-spark {
+  0% { transform:scale(.88); }
+  46% { transform:scale(1.16); text-shadow:0 0 26px #ffbf5d; }
+  100% { transform:scale(1); }
+}
+@media (max-width:740px) {
+  .repair-map .village-lighting { bottom:auto; height:min(48vw,295px); }
+  .village-lamp { background-size:100% auto; background-position:top center; }
+  .repair-map .stop:last-child { grid-column:1 / -1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .radio-repaired .repair-gauge .lit,.village-finale .reward-star { animation:none; }
+}
+.radio-signal { display:inline-flex; align-items:center; gap:.65rem; width:max-content; max-width:100%;
+  padding:.3rem .6rem; border:1px solid #7996ae; border-radius:.45rem; color:#fbd498; background:#0b1d2c; }
+.radio-signal::before { content:''; width:1.55rem; height:.85rem; display:inline-block;
+  background:linear-gradient(to top,currentColor 0 100%); clip-path:polygon(0 100%,0 72%,19% 72%,19% 100%,26% 100%,26% 48%,46% 48%,46% 100%,53% 100%,53% 24%,73% 24%,73% 100%,80% 100%,80% 0,100% 0,100% 100%); }
+.radio-repaired .radio-signal { color:#b9f4d0; box-shadow:0 0 1.05rem #99f5b52d; }
+.radio-repaired .radio-signal::before { animation:repair-spark 850ms ease-out; }
+.fully-restored .village-lighting::after { content:'✦　✧　✦　✧　✦'; position:absolute; inset:.5rem 0 auto; text-align:center;
+  letter-spacing:.45em; color:#fff1b7; text-shadow:0 0 1rem #ffcc78; }
+@media (prefers-reduced-motion:reduce) { .radio-repaired .radio-signal::before { animation:none; } }
+.clue-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.65rem,2vw,1.5rem); max-width:76rem; }
+.clue-comparison h3 { margin:.3rem 0; }
+@media (max-width:480px) { .clue-comparison { grid-template-columns:1fr; } }

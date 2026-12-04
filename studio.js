@@ -24,6 +24,14 @@ function clamp(x, y) {
   return { x: globe.x + dx * limit / distance, y: globe.y + dy * limit / distance };
 }
 
+function loadImage(image, path) {
+  return new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = reject;
+    image.src = new URL(path, import.meta.url);
+  });
+}
+
 export function openStudio({ panel, state, save, school, showMap, editDetails }) {
   const wrapper = el('div', '', 'studio');
   const view = el('div', '', 'studio-view');
@@ -47,8 +55,12 @@ export function openStudio({ panel, state, save, school, showMap, editDetails })
   ctx.scale(1.5, 1.5);
 
   const landscape = new Image();
-  landscape.onload = () => draw();
-  landscape.src = new URL('./assets/village.webp', import.meta.url);
+  const crest = new Image();
+  const artwork = Promise.all([
+    loadImage(landscape, './assets/village.webp'),
+    loadImage(crest, './assets/' + school.crest)
+  ]);
+  let artworkReady = false;
 
   let chosen = palette[0][0];
   let selected = -1;
@@ -106,7 +118,13 @@ export function openStudio({ panel, state, save, school, showMap, editDetails })
   }, placement);
 
   tools.append(placement, movement, note);
-  button('Download competition postcard (PNG)', download, tools, 'gold');
+  const downloadButton = button('Download competition postcard (PNG)', download, tools, 'gold');
+  downloadButton.disabled = true;
+  artwork.then(() => {
+    artworkReady = true;
+    downloadButton.disabled = false;
+    draw();
+  }).catch(() => { note.textContent = 'The postcard artwork could not load. Return to the village and reopen the studio.'; });
   const navigation = el('div', '', 'actions');
   button('Edit class details', editDetails, navigation);
   button('Back to village', showMap, navigation);
@@ -133,6 +151,19 @@ export function openStudio({ panel, state, save, school, showMap, editDetails })
     gradient.addColorStop(1, light);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
+    if (crest.complete && crest.naturalWidth) {
+      ctx.save();
+      circle(88, 88, 39);
+      ctx.clip();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(48, 48, 80, 80);
+      ctx.drawImage(crest, 51, 51, 74, 74);
+      ctx.restore();
+      circle(88, 88, 40);
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
     ctx.lineWidth = 2;
     ctx.strokeStyle = gold;
     ctx.strokeRect(22, 22, width - 44, height - 44);
@@ -278,6 +309,7 @@ export function openStudio({ panel, state, save, school, showMap, editDetails })
   };
 
   function download() {
+    if (!artworkReady) return;
     if (!state.teacher || !state.code) {
       note.textContent = 'Add a teacher name and tutor group in Class details before downloading.';
       return;

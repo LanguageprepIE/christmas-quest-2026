@@ -1,1 +1,50 @@
-# christmas-quest-2026
+# Christmas Quest 2026 — The Lost Magic of Christmas
+
+A Christmas adventure for one tutor group and one shared screen. The teacher controls the game, the class discusses each clue, and everyone can help make the competition postcard.
+
+## Run it in class
+
+1. Open your school edition. Enter your **Teacher name** and **Class / Tutor group**. Use the group name or code.
+2. Play the school welcome and the story if desired. The transcript is next to each play button. Sound and music start off each time you open the site. Play buttons turn sound on, and music has its own switch.
+3. Pick a building from the map. Visit all five. Each stop has a short introduction and three or four challenges. Take a class vote, try again, open a hint, or reveal the answer and carry on.
+4. Open **Snow Globe Studio** once you have five stars. Choose a postcard colour and place decorations by mouse or touch. You can also add at the centre, move a selected decoration with the arrow keys or labelled buttons, select another decoration, and remove it.
+5. Download the 1440 × 1200 PNG and send it to the school organiser. The image includes the crest, school name, teacher name, group and project title. Use **Start a new class** on the opening or Class details screen when handing the same browser over to another group.
+
+Progress and artwork are stored separately for each school in browser storage. The game has no accounts, analytics or submission server. The downloaded PNG carries the details the tutor enters. A returning tutor can resume the saved game or edit its class details.
+
+## Design and source
+
+The original repository was already a static two-edition game with five shared missions, two oscillator tunes, local progress and a tree canvas. This revision keeps that structure and the previous saves. It corrects the workshop’s label puzzle and gives the export a permanent project title. Older tree decorations are repositioned within the snow globe.
+
+| Final studio concept | Classroom trade-off |
+| --- | --- |
+| Tree | Familiar and quick to decorate, with a mostly vertical composition. |
+| Village builder | Offers more choices, with more screen space and decisions needed for each placement. |
+| Open card editor | Flexible, with more layout decisions before an image looks finished. |
+| Snow globe postcard | Gives the class an attractive starting scene and one clear area to decorate. The postcard frame keeps the competition details readable. |
+
+- `index.html`, `ardgillan/index.html`, `st-marys/index.html` are the three static entry points.
+- `game.js` handles setup, the village, challenges, rewards and navigation. `missions.js` holds 16 challenges and `schools.js` holds the school identities and scripts.
+- `game.css` provides the projector, tablet and narrow-screen layouts. `state.js` persists current data and reads the previous version’s saves.
+- `studio.js` draws the postcard and exports it as a PNG. `audio.js` controls local playback and pauses the underscore while speech, clues or cues play.
+
+## Artwork and sound
+
+- `assets/village.webp` is an original generated map of the winter village. The mission backgrounds and studio use the same scene.
+- The two school crest images were supplied by the project owner. The site uses scaled copies in the edition header and the exported postcard.
+- `assets/audio/` contains ten ElevenLabs narration clips using **Alan Ace – Deep Cinematic Narrator**, Multilingual v2. These cover the shared story, five mission introductions and a welcome and farewell per school. School-specific takes used phonetic spelling and were cross-checked with speech-to-text. A local speaker check for the two place names is still open.
+- `lanterns.mp3` is an original 32-second underscore. `click.mp3`, `star.mp3`, `gift.mp3` and `celebrate.mp3` are original synthesised effects. Christmas FM also uses a synthesised sleigh-bell cue and original note-by-note renders of the traditional melodies **Jingle Bells** and **Silent Night**. There are no sampled recordings or embedded media players. Regenerate the synthesised assets with `python3 scripts/make_audio.py` and FFmpeg.
+- Classroom references for the traditions include [Tourism Ireland’s holiday calendar](https://www.ireland.com/en-us/help-and-advice/practical-information/public-holidays/) and [Spain’s official tourism guide to New Year’s Eve](https://www.spain.info/en/discover-spain/new-years-eve-spain/).
+
+## Local preview and GitHub Pages
+
+Run `python3 -m http.server 8000` from the repository root, then open `http://localhost:8000/`. The site uses native browser modules and needs no package install or build step.
+
+In [repository Pages settings](https://github.com/LanguageprepIE/christmas-quest-2026/settings/pages), choose **Deploy from a branch**, select **main** and **/(root)**, and save. This repository includes `.nojekyll` and uses relative references to work under the project prefix.
+
+- [Ardgillan Community College](https://languageprepie.github.io/christmas-quest-2026/ardgillan/)
+- [St. Mary’s Diocesan School, Drogheda](https://languageprepie.github.io/christmas-quest-2026/st-marys/)
+
+## Verification
+
+The full 16-challenge route was exercised in desktop Chromium and WebKit with an iPad Mini profile. Checks included a wrong answer and hint, reveal, returning to a saved challenge, both school welcomes and farewells, replayable audio, reaching the studio, pointer and button placement, themes, download and restoring saved artwork. The 375 px layout and migration from the earlier storage format were also checked. These checks used desktop and touch emulation.

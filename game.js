@@ -14,7 +14,11 @@ let music = false;
 let audioRevision = 0;
 let celebration = false;
 
-document.querySelector('#school').textContent = school.name;
+const identity = document.querySelector('#school');
+const crest = el('img');
+crest.alt = '';
+crest.src = new URL('./assets/' + school.crest, import.meta.url);
+identity.append(crest, el('span', school.name));
 document.title = 'Christmas Quest 2026 | ' + school.name;
 
 function toggle(node, active, label) {
@@ -144,7 +148,9 @@ function showMap() {
   meter.append(el('span', '★'.repeat(state.done.length) + '☆'.repeat(5 - state.done.length), 'stars'),
     el('span', state.done.length + ' of 5 stars restored'));
   meter.firstElementChild.setAttribute('aria-hidden', 'true');
-  panel.append(meter);
+  const mapIntro = el('div', '', 'map-intro');
+  mapIntro.append(...panel.children, meter);
+  panel.append(mapIntro);
 
   const map = el('div', '', 'map');
   missions.forEach((mission, index) => {
@@ -170,7 +176,7 @@ function showMap() {
       }
     }, actions);
   }
-  panel.append(actions);
+  mapIntro.append(actions);
 }
 
 function missionEntry(index) {

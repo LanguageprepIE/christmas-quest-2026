@@ -279,7 +279,7 @@ function challenge(index, step) {
         picked++;
         if (picked === question.sequence.length) finish();
         else {
-          showFeedback('correct', 'That’s in the right place. Which comes next?');
+          showFeedback('placed', 'That’s in the right place. Which comes next?');
           choices.querySelector('button:not(:disabled)')?.focus();
         }
       } else incorrect(event.currentTarget);

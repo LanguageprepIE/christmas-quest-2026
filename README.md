@@ -30,7 +30,7 @@ The original repository was already a static two-edition game with five shared m
 
 ## Artwork and sound
 
-- `assets/village.webp` is an original generated map of the winter village. The mission backgrounds and studio use the same scene.
+- `assets/village.webp` is an original generated map of the winter village. The mission backgrounds and studio use the same scene. `assets/challenge-feedback.webp` contains the gold Christmas star for a correct answer and the winter lantern for a retry.
 - The two school crest images were supplied by the project owner. The site uses scaled copies in the edition header and the exported postcard.
 - `assets/audio/` contains ten ElevenLabs narration clips using **Alan Ace – Deep Cinematic Narrator**, Multilingual v2. These cover the shared story, five mission introductions and a welcome and farewell per school. School-specific takes used phonetic spelling and were cross-checked with speech-to-text. A local speaker check for the two place names is still open.
 - `lanterns.mp3` is an original 32-second underscore. `click.mp3`, `star.mp3`, `gift.mp3` and `celebrate.mp3` are original synthesised effects. Christmas FM also uses a synthesised sleigh-bell cue and original note-by-note renders of the traditional melodies **Jingle Bells** and **Silent Night**. There are no sampled recordings or embedded media players. Regenerate the synthesised assets with `python3 scripts/make_audio.py` and FFmpeg.

@@ -149,9 +149,18 @@ input { width: 100%; margin-top: .2rem; }
 .sequence li { margin-bottom: .2rem; }
 .feedback { min-height: 1.65em; margin: .8rem 0 .35rem; font-size: 1.08rem; }
 .feedback[data-result] { padding: .65rem .85rem; border-inline-start: 4px solid currentColor; border-radius: 6px; background: #0c1928; }
-.feedback[data-result="correct"] { color: #b7f4ce; }
+.feedback[data-result="correct"], .feedback[data-result="placed"] { color: #b7f4ce; }
 .feedback[data-result="retry"] { color: #ffe0ad; }
 .feedback[data-result="revealed"] { color: #cce7ff; }
+.feedback:is([data-result="correct"], [data-result="retry"]) { display: flex; align-items: center; gap: .75rem; }
+.feedback:is([data-result="correct"], [data-result="retry"])::before {
+  content: "";
+  width: clamp(52px, 8vw, 100px);
+  aspect-ratio: 1;
+  flex: none;
+  background: url('./assets/challenge-feedback.webp') left center / 200% 100% no-repeat;
+}
+.feedback[data-result="retry"]::before { background-position: right center; }
 .answers .incorrect-choice { border-color: #ffe0ad; }
 .answers .correct-choice { border-color: #b7f4ce; background: #214638; color: #d3ffe2; opacity: 1; }
 .reward-star { color: var(--gold); font-size: clamp(4rem, 13vw, 8rem); line-height: 1.12; text-shadow: 0 0 40px #dca85592; }

@@ -1,1 +1,26 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Christmas Quest</title><link rel="stylesheet" href="../game.css"><body><header><span id="school"></span><button id="sound">Sound off</button></header><main id="app"></main><footer>Christmas Quest 2026 · Celebrate together</footer><script src="../game.js"></script></body></html>
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2e">
+  <title>Christmas Quest 2026</title>
+  <link rel="stylesheet" href="../game.css">
+</head>
+<body data-school="st-marys">
+  <a class="skip" href="#app">Skip to adventure</a>
+  <header class="topbar">
+    <a class="brand" href="../">Christmas Quest 2026</a>
+    <span id="school"></span>
+    <div class="sound-controls">
+      <button type="button" id="sound" aria-pressed="false">Sound off</button>
+      <button type="button" id="music" aria-pressed="false" disabled>Music off</button>
+    </div>
+  </header>
+  <p id="audio-note" role="status"></p>
+  <main id="app" tabindex="-1">
+    <noscript>Enable JavaScript to play Christmas Quest.</noscript>
+  </main>
+  <script type="module" src="../game.js"></script>
+</body>
+</html>

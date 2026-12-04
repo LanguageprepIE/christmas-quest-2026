@@ -212,6 +212,7 @@ function challenge(index, step) {
   const selected = el('ol', '', 'sequence');
   const feedback = el('p', '', 'feedback');
   feedback.setAttribute('role', 'status');
+  feedback.setAttribute('aria-atomic', 'true');
   const hint = el('details');
   hint.append(el('summary', question.audio ? 'Read a written clue' : 'Show a hint'), el('p', question.hint));
   const actions = el('div', '', 'actions');
@@ -221,14 +222,41 @@ function challenge(index, step) {
   }, actions, 'gold');
   next.hidden = true;
   let picked = 0;
+  let misses = 0;
+  let lastIncorrect = null;
+  const revealAfter = 3;
 
-  function correct(revealed = false) {
+  function showFeedback(kind, message) {
+    feedback.dataset.result = kind;
+    feedback.textContent = message;
+  }
+
+  function incorrect(choice) {
+    lastIncorrect?.classList.remove('incorrect-choice');
+    lastIncorrect = choice;
+    choice.classList.add('incorrect-choice');
+    misses++;
+    const remaining = revealAfter - misses;
+    reveal.hidden = remaining > 0;
+    const retry = question.sequence ? 'Try another item for this position.' : 'Talk it through and try another answer.';
+    const help = remaining > 0
+      ? 'You can reveal the answer after ' + remaining + (remaining === 1 ? ' more miss.' : ' more misses.')
+      : 'You can keep trying or reveal the answer.';
+    showFeedback('retry', 'Not quite. ' + retry + ' ' + help);
+  }
+
+  function finish(revealed = false) {
+    lastIncorrect?.classList.remove('incorrect-choice');
     if (revealed && question.sequence) {
       selected.replaceChildren(...question.sequence.map(i => el('li', question.options[i])));
     }
-    choices.querySelectorAll('button').forEach(b => { b.disabled = true; });
-    feedback.textContent = (revealed ? '' : 'Well done, team. ') + question.explanation;
-    feedback.classList.add('success');
+    const answerButtons = choices.querySelectorAll('button');
+    if (!question.sequence) answerButtons[question.answer].classList.add('correct-choice');
+    answerButtons.forEach(b => { b.disabled = true; });
+    const result = revealed
+      ? (question.sequence ? 'Here’s the correct order. ' : 'The answer is ' + question.options[question.answer] + '. ')
+      : 'Correct! Well done, team. ';
+    showFeedback(revealed ? 'revealed' : 'correct', result + question.explanation);
     reveal.hidden = true;
     next.hidden = false;
     next.focus();
@@ -245,19 +273,22 @@ function challenge(index, step) {
     if (question.sequence) {
       if (question.sequence[picked] === i) {
         selected.append(el('li', option));
+        lastIncorrect?.classList.remove('incorrect-choice');
+        event.currentTarget.classList.add('correct-choice');
         event.currentTarget.disabled = true;
         picked++;
-        if (picked === question.sequence.length) correct();
+        if (picked === question.sequence.length) finish();
         else {
-          feedback.textContent = 'Placed. Which comes next?';
+          showFeedback('correct', 'That’s in the right place. Which comes next?');
           choices.querySelector('button:not(:disabled)')?.focus();
         }
-      } else feedback.textContent = 'Try a different item for this position.';
-    } else if (question.answer === i) correct();
-    else feedback.textContent = 'Try another answer, or open the hint and discuss it as a class.';
+      } else incorrect(event.currentTarget);
+    } else if (question.answer === i) finish();
+    else incorrect(event.currentTarget);
   }, choices));
 
-  const reveal = button('Reveal and continue', () => correct(true), actions);
+  const reveal = button('Reveal the answer', () => finish(true), actions);
+  reveal.hidden = true;
   button('Back to village', showMap, actions);
   panel.append(choices, feedback, hint, actions);
 }

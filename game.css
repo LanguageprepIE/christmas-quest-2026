@@ -148,7 +148,12 @@ input { width: 100%; margin-top: .2rem; }
 .sequence:empty { display: none; }
 .sequence li { margin-bottom: .2rem; }
 .feedback { min-height: 1.65em; margin: .8rem 0 .35rem; font-size: 1.08rem; }
-.success { color: #b7f4ce; }
+.feedback[data-result] { padding: .65rem .85rem; border-inline-start: 4px solid currentColor; border-radius: 6px; background: #0c1928; }
+.feedback[data-result="correct"] { color: #b7f4ce; }
+.feedback[data-result="retry"] { color: #ffe0ad; }
+.feedback[data-result="revealed"] { color: #cce7ff; }
+.answers .incorrect-choice { border-color: #ffe0ad; }
+.answers .correct-choice { border-color: #b7f4ce; background: #214638; color: #d3ffe2; opacity: 1; }
 .reward-star { color: var(--gold); font-size: clamp(4rem, 13vw, 8rem); line-height: 1.12; text-shadow: 0 0 40px #dca85592; }
 .studio { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
 .studio-view canvas { width: 100%; height: auto; display: block; border-radius: 12px; touch-action: none; }

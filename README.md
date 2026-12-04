@@ -6,7 +6,7 @@ A Christmas adventure for one tutor group and one shared screen. The teacher con
 
 1. Open your school edition. Enter your **Teacher name** and **Class / Tutor group**. Use the group name or code.
 2. Play the school welcome and the story if desired. The transcript is next to each play button. Sound and music start off each time you open the site. Play buttons turn sound on, and music has its own switch.
-3. Pick a building from the map. Visit all five. Each stop has a short introduction and three or four challenges. Take a class vote, try again, open a hint, or reveal the answer and carry on.
+3. Pick a building from the map. Visit all five. Each stop has a short introduction and three or four challenges. Take a class vote, then choose an answer. Hints are available at any time. After three misses on a challenge, the class can keep trying or reveal the answer.
 4. Open **Snow Globe Studio** once you have five stars. Choose a postcard colour and place decorations by mouse or touch. You can also add at the centre, move a selected decoration with the arrow keys or labelled buttons, select another decoration, and remove it.
 5. Download the 1440 × 1200 PNG and send it to the school organiser. The image includes the crest, school name, teacher name, group and project title. Use **Start a new class** on the opening or Class details screen when handing the same browser over to another group.
 

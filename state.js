@@ -1,5 +1,5 @@
 const themes = ['Midnight', 'Frost', 'Berry'];
-const empty = () => ({ teacher: '', code: '', done: [], progress: {}, decor: [], theme: 'Midnight', started: false });
+const empty = () => ({ teacher: '', code: '', done: [], progress: {}, decor: [], theme: 'Midnight', globe: null, started: false });
 
 export const stateFor = (id, previousName) => {
   const key = 'christmas-quest-2026:' + id;
@@ -22,6 +22,7 @@ export const stateFor = (id, previousName) => {
             x: Math.max(230, Math.min(730, 480 + (o.x - 360) * 0.69)),
             y: Math.max(165, Math.min(650, 400 + (o.y - 440) * 0.64))
           } : o),
+        globe: saved.globe || null,
         started: !!saved.started
       };
     }

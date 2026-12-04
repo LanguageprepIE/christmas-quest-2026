@@ -1,330 +1,293 @@
 import { el, button } from './dom.js';
-import { playClip } from './audio.js';
+import { bases, catalog, clamp, globe, groups, insideGlobe, readDesign, themes } from './studio-catalog.js';
+import { handleRadius, handles, height, hits, loadArt, paint, width } from './studio-render.js';
 
-const width = 960;
-const height = 800;
-const globe = { x: 480, y: 367, radius: 263 };
-const palette = [
-  ['★', 'Gold star'], ['❄', 'Snowflake'], ['✦', 'Sparkle'], ['🌲', 'Fir tree'],
-  ['🏠', 'Cottage'], ['⛄', 'Snowman'], ['🦌', 'Reindeer'], ['🎁', 'Present'],
-  ['🛷', 'Sleigh'], ['🔔', 'Bell'], ['🎀', 'Ribbon'], ['❤️', 'Heart']
-];
-const themes = {
-  Midnight: ['#101f37', '#294250', '#f7d893'],
-  Frost: ['#152e45', '#376572', '#d2f3ff'],
-  Berry: ['#30162d', '#623349', '#ffdfbe']
-};
+const assetPath = group => './assets/studio/' + group + '.webp';
+const clone = value => JSON.parse(JSON.stringify(value));
+const limit = 180;
 
-function clamp(x, y) {
-  const dx = x - globe.x;
-  const dy = y - globe.y;
-  const distance = Math.hypot(dx, dy);
-  const limit = globe.radius - 24;
-  if (distance <= limit) return { x, y };
-  return { x: globe.x + dx * limit / distance, y: globe.y + dy * limit / distance };
-}
+export function openStudio({panel,state,save,school,showMap,editDetails}) {
+  let design = readDesign(state);
+  let selected = -1;
+  let gesture = null;
+  let loaded = false;
+  let crest;
+  const atlases = {};
+  const past = [], future = [];
 
-function loadImage(image, path) {
-  return new Promise((resolve, reject) => {
-    image.onload = resolve;
-    image.onerror = reject;
-    image.src = new URL(path, import.meta.url);
-  });
-}
-
-export function openStudio({ panel, state, save, school, showMap, editDetails }) {
-  const wrapper = el('div', '', 'studio');
-  const view = el('div', '', 'studio-view');
-  const tools = el('div', '', 'studio-tools');
-  wrapper.append(view, tools);
+  const wrapper = el('div','','globe-editor');
+  const view = el('div','','globe-view');
+  const tools = el('aside','','globe-tools');
+  wrapper.append(view,tools);
   panel.append(wrapper);
 
   const cv = el('canvas');
-  cv.width = width * 1.5;
-  cv.height = height * 1.5;
+  cv.width = width;
+  cv.height = height;
   cv.tabIndex = 0;
-  cv.setAttribute('aria-label', 'Snow globe postcard. Use Add at centre and the movement buttons for keyboard placement.');
-  cv.textContent = 'Snow globe preview.';
-  view.append(cv);
+  cv.setAttribute('aria-label','Snow globe composition. Drag decorations or use the selected decoration controls.');
   const ctx = cv.getContext('2d');
+  view.append(cv);
   if (!ctx) {
-    view.append(el('p', 'This browser could not open the postcard canvas.'));
-    button('Back to village', showMap, tools);
+    view.append(el('p','This browser could not open the editor.'));
+    button('Back to village',showMap,view);
     return;
   }
-  ctx.scale(1.5, 1.5);
-
-  const landscape = new Image();
-  const crest = new Image();
-  const artwork = Promise.all([
-    loadImage(landscape, './assets/village.webp'),
-    loadImage(crest, './assets/' + school.crest)
-  ]);
-  let artworkReady = false;
-
-  let chosen = palette[0][0];
-  let selected = -1;
-  let drag = null;
-  let dirty = false;
-  const decorations = el('div', '', 'palette');
-  const note = el('p', '', 'studio-status');
-  note.setAttribute('role', 'status');
-  const instructions = el('p', 'Pick a decoration and tap inside the globe. Drag a decoration to move it, or use the movement buttons.');
-  tools.append(el('h2', 'Decorations'), instructions, decorations);
-  palette.forEach(([symbol, name]) => {
-    const item = button(symbol, () => {
-      chosen = symbol;
-      decorations.querySelectorAll('button').forEach(node => node.setAttribute('aria-pressed', String(node === item)));
-    }, decorations);
-    item.title = name;
-    item.setAttribute('aria-label', name);
-    item.setAttribute('aria-pressed', String(symbol === chosen));
-  });
-
-  const themeLabel = el('label', 'Postcard colour');
-  const theme = el('select');
-  Object.keys(themes).forEach(name => theme.add(new Option(name, name)));
-  theme.value = state.theme;
-  theme.addEventListener('change', () => {
-    state.theme = theme.value;
-    save();
-    draw();
-  });
-  themeLabel.append(theme);
-  tools.append(themeLabel);
-
-  const placement = el('div', '', 'actions');
-  button('Add at centre', () => add(globe.x, globe.y), placement);
-  const movement = el('div', '', 'movement');
-  movement.setAttribute('role', 'group');
-  movement.setAttribute('aria-label', 'Move selected decoration');
-  const moves = { ArrowLeft: [-12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12], ArrowRight: [12, 0] };
-  ['Left', 'Up', 'Down', 'Right'].forEach(label =>
-    button(label, () => move(...moves['Arrow' + label]), movement)
-  );
-  const previous = button('Select another', () => {
-    if (!state.decor.length) return;
-    selected = (selected <= 0 ? state.decor.length : selected) - 1;
-    selectedNote();
-    draw();
-  }, placement);
-  const remove = button('Remove selected', () => {
-    if (selected < 0) return;
-    state.decor.splice(selected, 1);
-    selected = Math.min(selected, state.decor.length - 1);
-    save();
-    selectedNote();
-    draw();
-  }, placement);
-
-  tools.append(placement, movement, note);
-  const downloadButton = button('Download competition postcard (PNG)', download, tools, 'gold');
-  downloadButton.disabled = true;
-  artwork.then(() => {
-    artworkReady = true;
-    downloadButton.disabled = false;
-    draw();
-  }).catch(() => { note.textContent = 'The postcard artwork could not load. Return to the village and reopen the studio.'; });
-  const navigation = el('div', '', 'actions');
-  button('Edit class details', editDetails, navigation);
-  button('Back to village', showMap, navigation);
-  tools.append(navigation, el('p', 'Send the downloaded PNG to your school organiser.'));
-
-  function selectedNote() {
-    const ornament = state.decor[selected];
-    const label = palette.find(([symbol]) => symbol === ornament?.symbol)?.[1] || ornament?.symbol;
-    note.textContent = label ? label + ' selected' : 'No decoration selected';
-    remove.disabled = !ornament;
-    previous.disabled = !state.decor.length;
-    movement.querySelectorAll('button').forEach(node => { node.disabled = !ornament; });
-  }
-
-  function circle(x, y, radius) {
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-  }
-
-  function draw(showSelection = true) {
-    const [dark, light, gold] = themes[state.theme];
-    const gradient = ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, dark);
-    gradient.addColorStop(1, light);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
-    if (crest.complete && crest.naturalWidth) {
-      ctx.save();
-      circle(88, 88, 39);
-      ctx.clip();
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(48, 48, 80, 80);
-      ctx.drawImage(crest, 51, 51, 74, 74);
-      ctx.restore();
-      circle(88, 88, 40);
-      ctx.strokeStyle = gold;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+  const mainActions = el('div','','actions globe-actions');
+  view.append(mainActions);
+  const undo = button('Undo', () => restore(past,future), mainActions);
+  const redo = button('Redo', () => restore(future,past), mainActions);
+  button('Clear globe', () => {
+    if (design.items.length && confirm('Remove all decorations? You can undo this.')) {
+      edit(() => { design.items = []; selected = -1; });
     }
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = gold;
-    ctx.strokeRect(22, 22, width - 44, height - 44);
-    ctx.globalAlpha = 0.38;
-    for (let i = 0; i < 120; i++) {
-      circle(30 + i * 137 % 900, 30 + i * 193 % 635, 1 + i % 4 * 0.4);
-      ctx.fillStyle = gold;
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
+  },mainActions);
+  const download = button('Download competition postcard (PNG)',exportCard,mainActions,'gold');
+  button('Back to village',showMap,mainActions);
+  const status = el('p','','studio-status');
+  status.setAttribute('role','status');
+  view.append(status);
 
-    ctx.save();
-    circle(globe.x, globe.y, globe.radius);
-    ctx.clip();
-    ctx.fillStyle = '#294c68';
-    ctx.fillRect(210, 100, 540, 540);
-    if (landscape.complete && landscape.naturalWidth) {
-      const crop = landscape.naturalHeight;
-      ctx.drawImage(landscape, (landscape.naturalWidth - crop) / 2, 0, crop, crop, 216, 103, 528, 528);
-    }
-    const glass = ctx.createRadialGradient(420, 260, 20, 485, 390, 285);
-    glass.addColorStop(0, '#f2fbff18');
-    glass.addColorStop(0.75, '#07182c06');
-    glass.addColorStop(1, '#09192da8');
-    ctx.fillStyle = glass;
-    ctx.fillRect(210, 100, 540, 540);
+  const tabBar = el('div','','globe-categories');
+  const cards = el('div','','globe-catalog');
+  let group = groups[0][0];
+  const categoryButtons = groups.map(([id,label]) => button(label,()=>{
+    group = id;
+    showCatalog();
+  },tabBar));
+  tools.append(el('h2','Decorations'),el('p','Choose a decoration to add it to the globe.'),tabBar,cards);
+  showCatalog();
 
-    state.decor.forEach((ornament, index) => {
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '44px system-ui, Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif';
-      ctx.fillStyle = ornament.symbol === '❄' ? '#e7f8ff' : gold;
-      ctx.shadowColor = '#111a2b';
-      ctx.shadowBlur = 7;
-      ctx.fillText(ornament.symbol, ornament.x, ornament.y + 2);
-      ctx.shadowBlur = 0;
-      if (showSelection && selected === index) {
-        circle(ornament.x, ornament.y, 27);
-        ctx.strokeStyle = '#fff6db';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
+  const selection = el('section','','globe-section');
+  selection.append(el('h2','Selected decoration'),
+    el('p','Drag to move. Use the corner handle to resize and the round handle above to rotate.'));
+  const layerLabel = el('label','Select decoration');
+  const layers = el('select');
+  layerLabel.append(layers);
+  layers.onchange = () => select(Number(layers.value));
+  selection.append(layerLabel);
+  const controls = el('div','','actions globe-controls');
+  selection.append(controls);
+  const modify = change => edit(() => {if (design.items[selected]) change(design.items[selected]);});
+  button('Smaller',()=>modify(item=>{item.size=clamp(item.size/1.18,24,450);}),controls);
+  button('Larger',()=>modify(item=>{item.size=clamp(item.size*1.18,24,450);}),controls);
+  button('Rotate left',()=>modify(item=>{item.angle-=Math.PI/12;}),controls);
+  button('Rotate right',()=>modify(item=>{item.angle+=Math.PI/12;}),controls);
+  button('Flip',()=>modify(item=>{item.flip=!item.flip;}),controls);
+  button('Duplicate',()=>{
+    if (design.items.length >= limit) return announce('The globe is full. Remove a decoration to make room.');
+    modify(item=>{
+      design.items.splice(selected+1,0,{...item,...insideGlobe(item.x+20,item.y+20)});
+      selected++;
     });
-    ctx.restore();
+  },controls);
+  const backward = button('Send backward',()=>moveLayer(-1),controls);
+  const forward = button('Bring forward',()=>moveLayer(1),controls);
+  button('Remove',()=>edit(()=>{
+    if (selected < 0) return;
+    design.items.splice(selected,1);
+    selected=-1;
+  }),controls);
+  const movement = el('div','','actions globe-controls');
+  movement.setAttribute('role','group');
+  movement.setAttribute('aria-label','Move decoration');
+  const deltas = {ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]};
+  function move([dx,dy]) {
+    modify(item=>Object.assign(item,insideGlobe(item.x+dx,item.y+dy)));
+  }
+  for(const [key,delta] of Object.entries(deltas)) button(key.slice(5),()=>move(delta),movement);
+  selection.append(movement);
+  tools.append(selection);
 
-    circle(globe.x, globe.y, globe.radius);
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(globe.x, globe.y, globe.radius - 10, 3.64, 4.42);
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#fff7de92';
-    ctx.stroke();
-    ctx.fillStyle = dark;
-    ctx.fillRect(330, 608, 300, 30);
-    ctx.strokeStyle = gold;
-    ctx.strokeRect(330, 608, 300, 30);
-    ctx.fillStyle = light;
-    ctx.fillRect(308, 638, 344, 17);
-    ctx.strokeRect(308, 638, 344, 17);
+  const finish = el('section','','globe-section');
+  const swatches = el('div','','globe-swatches');
+  const swatchButtons = Object.entries(themes).map(([name,[a,b]])=>{
+    const node=button('',()=>edit(()=>{design.theme=name;}),swatches);
+    const sample=el('span','','globe-swatch');
+    sample.style.backgroundImage='linear-gradient('+a+','+b+')';
+    node.append(sample,el('span',name));
+    return [name,node];
+  });
+  finish.append(el('h2','Background'),swatches);
+  const baseLabel = el('label','Base finish');
+  const base = el('select');
+  for(const name of Object.keys(bases)) base.add(new Option(name,name));
+  base.onchange = () => edit(()=>{design.base=base.value;});
+  baseLabel.append(base);
+  const snowLabel=el('label','');
+  snowLabel.className='globe-check';
+  const snow=el('input'); snow.type='checkbox';
+  snow.onchange=()=>edit(()=>{design.snow=snow.checked;});
+  snowLabel.append(snow,el('span','Falling snow'));
+  const messageLabel=el('label','Christmas message');
+  const message=el('input');
+  message.maxLength=64;
+  message.placeholder='Merry Christmas';
+  message.onchange=()=>edit(()=>{design.message=message.value;});
+  messageLabel.append(message);
+  finish.append(baseLabel,snowLabel,messageLabel);
+  button('Edit class details',editDetails,finish);
+  tools.append(finish);
 
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = gold;
-    ctx.font = 'bold 42px Georgia, serif';
-    ctx.fillText('Merry Christmas', 480, 64);
-    ctx.font = 'bold 26px Georgia, serif';
-    ctx.fillText(school.name, 480, 695, 876);
-    ctx.font = '19px system-ui, sans-serif';
-    ctx.fillStyle = '#fff8ec';
-    ctx.fillText('Teacher: ' + state.teacher + '   ·   Class: ' + state.code, 480, 730, 876);
-    ctx.font = 'bold 15px system-ui, sans-serif';
-    ctx.fillStyle = gold;
-    ctx.fillText('CHRISTMAS QUEST 2026', 480, 761);
+  function announce(text) { status.textContent=text; }
+  function gripSize() { return clamp(15*width/Math.max(1,cv.clientWidth),handleRadius,36); }
+  function draw() { paint(ctx,design,atlases,crest,school,state,design.items[selected],gripSize()); }
+  function select(index) {
+    selected=index;
+    refresh();
+  }
+  function refresh() {
+    undo.disabled=!past.length;
+    redo.disabled=!future.length;
+    const item=design.items[selected];
+    const options=[new Option('Tap a decoration or select it here','-1')];
+    design.items.forEach((value,i)=>options.push(new Option((i+1)+'. '+catalog[value.asset].name,i)));
+    layers.replaceChildren(...options);
+    layers.value=String(selected);
+    layers.disabled=!design.items.length;
+    for(const node of [...controls.children,...movement.children]) node.disabled=!item;
+    backward.disabled=!item || selected===0;
+    forward.disabled=!item || selected===design.items.length-1;
+    for(const [name,node] of swatchButtons) node.setAttribute('aria-pressed',String(name===design.theme));
+    base.value=design.base;
+    snow.checked=design.snow;
+    message.value=design.message;
+    download.disabled=!loaded;
+    draw();
   }
 
-  function add(x, y) {
-    if (state.decor.length >= 180) {
-      note.textContent = 'The globe is full. Remove a decoration to make room.';
-      return false;
-    }
-    state.decor.push({ symbol: chosen, ...clamp(x, y) });
-    selected = state.decor.length - 1;
-    save();
-    selectedNote();
-    draw();
-    playClip('click', { explicit: false });
-    return true;
+  function showCatalog() {
+    const [, , names] = groups.find(([id])=>id===group);
+    categoryButtons.forEach((node,i)=>node.setAttribute('aria-pressed',String(groups[i][0]===group)));
+    cards.replaceChildren();
+    const category=group;
+    names.forEach((name,index)=>{
+      const art=el('span','','globe-thumbnail');
+      art.style.backgroundImage='url("'+new URL(assetPath(category),import.meta.url)+'")';
+      art.style.backgroundPosition=(index%3*50)+'% '+(Math.floor(index/3)*50)+'%';
+      const node=button('',()=>add(category+'-'+index),cards);
+      node.append(art,el('span',name));
+    });
   }
 
-  function move(dx, dy) {
-    const ornament = state.decor[selected];
-    if (!ornament) return;
-    Object.assign(ornament, clamp(ornament.x + dx, ornament.y + dy));
-    save();
-    draw();
+  function add(asset) {
+    if (design.items.length >= limit) return announce('The globe is full. Remove a decoration to make room.');
+    const n=design.items.length;
+    edit(()=>{
+      design.items.push({asset,x:globe.x+(n%5-2)*28,y:globe.y+(Math.floor(n/5)%5-2)*27,
+        size:/^(trees|buildings|nature)-/.test(asset)?140:105,angle:0,flip:false});
+      selected=design.items.length-1;
+    });
+    announce(catalog[asset].name+' added.');
+  }
+
+  function moveLayer(delta) {
+    const target=selected+delta;
+    if(selected<0 || target<0 || target>=design.items.length) return;
+    edit(()=>{
+      const [item]=design.items.splice(selected,1);
+      design.items.splice(target,0,item);
+      selected=target;
+    });
+  }
+
+  function snapshot() { return {design:clone(design),selected}; }
+  function persist() { state.globe=design; save(); refresh(); }
+  function record(before) {
+    if(JSON.stringify(before.design)===JSON.stringify(design)) {refresh();return;}
+    past.push(before);
+    if(past.length>50) past.shift();
+    future.length=0;
+    persist();
+  }
+  function edit(update) {
+    if(gesture) return;
+    const before=snapshot();
+    update();
+    record(before);
+  }
+  function restore(from,to) {
+    if(gesture || !from.length) return;
+    to.push(snapshot());
+    ({design,selected}=from.pop());
+    persist();
   }
 
   function point(event) {
-    const rect = cv.getBoundingClientRect();
-    return { x: (event.clientX - rect.left) * width / rect.width, y: (event.clientY - rect.top) * height / rect.height };
+    const rect=cv.getBoundingClientRect();
+    return {x:(event.clientX-rect.left)*width/rect.width,y:(event.clientY-rect.top)*height/rect.height};
   }
-
-  cv.onpointerdown = event => {
-    if (drag || event.button !== 0 || !event.isPrimary) return;
-    const { x, y } = point(event);
-    if (Math.hypot(x - globe.x, y - globe.y) > globe.radius) return;
-    selected = -1;
-    for (let index = state.decor.length - 1; index >= 0; index--) {
-      const item = state.decor[index];
-      if (Math.hypot(item.x - x, item.y - y) >= 28) continue;
-      selected = index;
-      break;
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const angle=(a,b)=>Math.atan2(a.y-b.y,a.x-b.x);
+  cv.onpointerdown=event=>{
+    if(gesture || !event.isPrimary || event.button!==0) return;
+    const pt=point(event);
+    const active=design.items[selected];
+    const targets=active && handles(active);
+    const mode=targets && Object.keys(targets).find(key=>distance(targets[key],pt)<gripSize()+6);
+    if(!mode) {
+      const within=distance(pt,globe)<=globe.r;
+      select(within ? design.items.findLastIndex(item=>hits(item,pt)) : -1);
     }
-    if (selected < 0 && !add(x, y)) return;
-    const ornament = state.decor[selected];
-    drag = { id: event.pointerId, dx: ornament.x - x, dy: ornament.y - y };
-    selectedNote();
-    draw();
+    const item=design.items[selected];
+    if(!item) return;
+    gesture={id:event.pointerId,mode:mode||'move',before:snapshot(),start:pt,item:{...item}};
     cv.setPointerCapture(event.pointerId);
   };
-
-  cv.onpointermove = event => {
-    if (drag?.id !== event.pointerId) return;
-    const { x, y } = point(event);
-    Object.assign(state.decor[selected], clamp(x + drag.dx, y + drag.dy));
-    dirty = true;
+  cv.onpointermove=event=>{
+    if(gesture?.id!==event.pointerId) return;
+    const pt=point(event);
+    const item=design.items[selected];
+    const {mode,start,item:initial}=gesture;
+    if(mode==='size') item.size=clamp(initial.size*distance(pt,initial)/Math.max(1,distance(start,initial)),24,450);
+    else if(mode==='rotate') item.angle=initial.angle+angle(pt,initial)-angle(start,initial);
+    else Object.assign(item,insideGlobe(initial.x+pt.x-start.x,initial.y+pt.y-start.y));
     draw();
   };
-
-  cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = event => {
-    if (drag?.id !== event.pointerId) return;
-    drag = null;
-    if (dirty) save();
-    dirty = false;
+  cv.onpointerup=cv.onlostpointercapture=event=>{
+    if(gesture?.id!==event.pointerId) return;
+    const {before}=gesture;
+    gesture=null;
+    record(before);
   };
-
-  cv.onkeydown = event => {
-    if (!moves[event.key] || selected < 0) return;
+  cv.onpointercancel=event=>{
+    if(gesture?.id!==event.pointerId) return;
+    ({design,selected}=gesture.before);
+    gesture=null;
+    refresh();
+  };
+  cv.onkeydown=event=>{
+    if(selected<0 || !deltas[event.key]) return;
     event.preventDefault();
-    move(...moves[event.key]);
+    move(deltas[event.key]);
   };
 
-  function download() {
-    if (!artworkReady) return;
-    if (!state.teacher || !state.code) {
-      note.textContent = 'Add a teacher name and tutor group in Class details before downloading.';
+  function exportCard() {
+    if (!loaded || gesture) return;
+    if(!state.teacher || !state.code) {
+      announce('Add the teacher and class details before downloading.');
       return;
     }
-    draw(false);
-    const link = el('a');
-    link.download = 'Christmas-Quest-2026-' + (state.code.replace(/[^a-z0-9_-]+/gi, '-') || 'class') + '.png';
-    link.href = cv.toDataURL('image/png');
+    const output=el('canvas');
+    const scale=3;
+    output.width=width*scale;
+    output.height=height*scale;
+    const exportCtx=output.getContext('2d');
+    if (!exportCtx) return announce('The browser could not create the PNG.');
+    exportCtx.scale(scale,scale);
+    paint(exportCtx,design,atlases,crest,school,state);
+    const link=el('a');
+    link.download='Christmas-Quest-2026-'+(state.code.replace(/[^\w-]+/g,'-')||'class')+'.png';
+    link.href=output.toDataURL('image/png');
     document.body.append(link);
     link.click();
     link.remove();
-    draw();
-    note.textContent = 'Postcard ready. Look in your browser’s downloads.';
+    announce('Postcard ready. Look in your browser’s downloads.');
   }
 
-  selectedNote();
-  draw();
+  refresh();
+  Promise.all([
+    loadArt('./assets/'+school.crest).then(image=>{crest=image;}),
+    ...groups.map(([id])=>loadArt(assetPath(id)).then(image=>{atlases[id]=image;draw();}))
+  ]).then(()=>{loaded=true;refresh();}).catch(()=>announce('Some artwork could not load. Reopen the studio to try again.'));
 }

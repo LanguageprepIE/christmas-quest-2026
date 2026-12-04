@@ -1,49 +1,288 @@
-'use strict';
-const school=location.pathname.includes('st-marys')?"St. Mary's DS, Drogheda":"Ardgillan Community College",key='quest26-v2:'+school;
-const $=s=>document.querySelector(s),el=(tag,text)=>{let e=document.createElement(tag);e.textContent=text;return e};
-$('#school').textContent=school;document.title=school+' | Christmas Quest';
-document.body.append(Object.assign(document.createElement('div'),{className:'snow'}));
-const names=['The Christmas Cinema','The Elves’ Workshop','Christmas FM','Christmas Around the World','The Christmas Post Office'],icons=['🎬','🧩','🎵','🌍','✉️'],rewards=['Story Star','Wonder Star','Music Star','Tradition Star','Together Star'];
-const q=(p,a,c,h)=>({p,a,c,h}),order=(p,a,h)=>({p,a,c:0,h,order:true});
-const common=[
-[q('Where are the McCallisters travelling in Home Alone?',['Paris','Rome','London'],0,'Think of the French capital.'),order('Put these events from A Christmas Carol in story order.',['Marley visits','Ghost of Christmas Past','Ghost of Christmas Present','Ghost of Christmas Yet to Come'],'Past, present, future.'),q('Which film features a train heading to the North Pole?',['Elf','The Polar Express','The Grinch'],1,'The title describes the train.')],
-[q('Four elves wrap four gifts in four minutes. How many gifts can eight elves wrap in four minutes?',['4','8','16'],1,'Each elf wraps one gift.'),order('Arrange the parcels from lightest to heaviest.',['250 g','500 g','1 kg','2 kg'],'1 kg = 1000 g.'),q('Continue the decoration pattern: star, bow, bell, star, bow…',['Star','Bell','Bow'],1,'The pattern repeats in threes.')],
-[q('Decode 19–20–1–18 using A=1, B=2…',['SNOW','STAR','TREE'],1,'19 is S.'),q('I have branches but no leaves when drawn on a map of a family. What am I?',['A family tree','A snowflake','A wreath'],0,'Think of generations.'),order('Arrange these from closest to Earth to farthest.',['Moon','Sun','Sirius'],'The Moon orbits Earth.')],
-[q('In which country is Christmas in summer?',['Ireland','Canada','Australia'],2,'Think of the Southern Hemisphere.'),q('Which plant is traditionally associated with kissing at Christmas?',['Holly','Mistletoe','Ivy'],1,'It is often hung overhead.'),q('Which action best captures the spirit of our class celebration?',['Leave someone out','Let everyone contribute','Only let the fastest answer'],1,'Everyone belongs.')]
-];
-const festive=[
-common[0],
-[...common[1],q('Three gifts have labels: a book, a scarf and a toy. All labels are wrong. The parcel labelled BOOK contains the scarf. What is inside the parcel labelled TOY?',['The book','The toy','The scarf'],0,'The parcel labelled scarf cannot contain the scarf or book if the toy label contains the book.')],
-[q('Listen to the tune. Which Christmas carol is it?',['Jingle Bells','Silent Night','Deck the Halls'],0,'Think of a sleigh. '),q('Listen to the next tune. Which carol is it?',['Deck the Halls','Silent Night','Jingle Bells'],1,'A peaceful night.'),q('Which festive instrument often sounds like a horse-drawn sleigh?',['Sleigh bells','Tuba','Harp'],0,'A jingling sound.')],
-[q('Which country is famous for the tradition of eating twelve grapes at midnight on New Year’s Eve?',['Spain','Finland','Canada'],0,'Think of the Iberian peninsula.'),q('Which festive dessert is shaped like a log?',['Bûche de Noël','Panettone','Mince pie'],0,'The name is French.'),common[3][0],q('In Ireland, what is traditionally celebrated on 26 December?',['St Stephen’s Day','St Patrick’s Day','St Brigid’s Day'],0,'The day immediately after Christmas.')],
-[q('Decode 19–20–1–18 using A=1, B=2…',['SNOW','STAR','TREE'],1,'19 is S.'),order('Restore the mixed-up Christmas letter.',['Dear friends,','Thank you for sharing your kindness.','Wishing you a wonderful Christmas.','From the Christmas village'],'Greeting, message, wishes, signature.'),q('The final envelope says: I am something you can give without buying, and the more you share me, the more there is. What am I?',['Kindness','Snow','Wrapping paper'],0,'Think of how you treat others.')]
-];
-festive[2][0].tune=[64,64,64,64,64,64,64,67,60,62,64];
-festive[2][1].tune=[67,69,67,64,67,69,67,64,74,74,71,72,72,67];
-function playTune(notes){try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();notes.forEach((n,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+i*.43;o.type='sine';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.39);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.4)})}catch{}}
-let s={subject:'General Christmas Adventure',code:'',teacher:'',done:[],decor:[],theme:'Midnight',started:false},mission=0,step=0,selected=[],sound=false,chosen='🔴';
-try{const old=JSON.parse(localStorage.getItem(key));if(old&&Array.isArray(old.done)&&Array.isArray(old.decor))s={...s,...old}}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
-function button(t,fn,parent,cls=''){let b=el('button',t);b.type='button';b.className=cls;b.onclick=fn;parent.append(b);return b}
-function screen(title,sub){const a=$('#app');a.replaceChildren();let p=el('section','');p.className='panel';a.append(p);p.append(el('h1',title));if(sub)p.append(el('p',sub));return p}
-let audioCtx;
-$('#sound').onclick=()=>{sound=!sound;$('#sound').textContent=sound?'Sound on':'Sound off';if(sound)chime()};
-function chime(){if(!sound)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();[523,659,784].forEach((f,i)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.36)})}catch{}}
-function home(){let p=screen('Christmas Quest','Five magical stars have disappeared. Explore the village together and bring back the magic of Christmas!');p.classList.add('hero');let l=el('label','Class code (no student names)');l.htmlFor='code';p.append(l);let i=el('input','');i.id='code';i.maxLength=24;i.value=s.code;i.placeholder='e.g. 2A';p.append(i);let tl=el('label','Teacher name');tl.htmlFor='teacher';p.append(tl);let ti=el('input','');ti.id='teacher';ti.maxLength=60;ti.value=s.teacher||'';ti.placeholder='e.g. Ms Murphy';p.append(ti);let lab=el('label','Choose your adventure');lab.htmlFor='subject';p.append(lab);let sel=el('select','');sel.id='subject';['General Christmas Adventure'].forEach(x=>sel.add(new Option(x,x)));sel.value='General Christmas Adventure';p.append(el('p','Designed for one shared classroom screen. Discuss each challenge together. No timer, no elimination.'));button('Begin adventure',()=>{if(s.started&&(s.subject!==sel.value||s.code!==i.value.trim())&&!confirm('Start a new adventure and replace saved progress?'))return;if(s.subject!==sel.value||s.code!==i.value.trim())s={...s,done:[],decor:[]};s.subject=sel.value;s.code=i.value.trim();s.teacher=ti.value.trim();s.started=true;save();map()},p,'gold');if(s.started)button('Resume saved adventure',map,p)}
-function map(){let p=screen('The winter village',s.done.length+' of 5 missions complete · Find the five magical stars');let m=el('div','');m.className='map';p.append(m);names.forEach((n,i)=>{let b=button('',()=>{mission=i;step=0;challenge()},m,'stop');b.append(el('span',icons[i]),el('strong',n),el('small',s.done.includes(i)?'Completed · '+rewards[i]:'Restore '+rewards[i]));});p.append(el('p','Every mission earns decorations. Hints and retries are free.'));let b=button('Enter Christmas Scene Studio',studio,p,'gold');b.disabled=s.done.length!==5;button('Class settings',home,p);button('Full screen',()=>{if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.().catch(()=>{})}},p)}
-function questions(){return festive[mission]}
-function challenge(){selected=[];let arr=questions(),x=arr[step],p=screen(names[mission],'Challenge '+(step+1)+' of '+arr.length+' · '+rewards[mission]);p.append(el('h2',x.p));if(x.tune){button('Play the mystery melody',()=>playTune(x.tune),p);let d=el('details','');d.append(el('summary','Silent clue (if audio is unavailable)'),el('p',x.h));p.append(d)}if(x.audio){button('Play message',()=>{if('speechSynthesis'in window){let u=new SpeechSynthesisUtterance(x.audio[0]);u.lang=x.audio[1];u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}},p);let d=el('details','');d.append(el('summary','Read message instead'),el('p',x.audio[0]));p.append(d)}
-let a=el('div','');a.className='answers';p.append(a);let f=el('p','');f.className='feedback';f.setAttribute('role','status');let next=button('Continue',()=>{step++;if(step<arr.length)challenge();else{if(!s.done.includes(mission))s.done.push(mission);save();chime();let w=screen('Mission complete!','You restored '+rewards[mission]+' for your class tree.');button('Return to village',map,w,'gold')}},p,'gold');next.disabled=true;
-function correct(){f.textContent='Correct! Wonderful teamwork.';next.disabled=false;Array.from(a.querySelectorAll('button')).forEach(b=>b.disabled=true);chime()}
-if(x.order){let indices=x.a.map((_,i)=>i).reverse();let progress=el('p','Choose the items in order.');a.append(progress);indices.forEach(i=>button(x.a[i],()=>{if(i===selected.length){selected.push(i);progress.textContent=selected.map(j=>x.a[j]).join(' → ');if(selected.length===x.a.length)correct()}else f.textContent='Not quite. Try the next item again.'},a));}else{x.a.forEach((v,i)=>button(v,()=>{if(i===x.c)correct();else f.textContent='Not quite. Discuss and try again.'},a))}
-p.append(f);button('Get a hint',()=>f.textContent=x.h,p);button('Back to village',map,p)}
-const ornaments=['🏠','⛄','🦌','🌲','🏮','🛷','🔴','🔵','🟡','🟣','🎀','🔔','🍬','❄️','⭐','🌟','✨','💡','🎁','🕯️','❤️','🟢'];
-function studio(){if(s.done.length!==5)return map();let p=screen('Christmas Scene Studio','Your class has earned every decoration. Create a festive scene together and send it to your teacher.');let wrap=el('div','');wrap.className='studio';p.append(wrap);let tools=el('div',''),view=el('div','');wrap.append(tools,view);let pal=el('div','');pal.className='row palette';tools.append(el('h2','Decorations'),el('p','Choose an ornament, then click or tap the tree. Drag existing ornaments to move them.'),pal);let cv=el('canvas','');cv.width=720;cv.height=900;cv.tabIndex=0;cv.setAttribute('aria-label','Christmas tree design. Use add at centre and arrow keys to move last ornament.');view.append(cv);let ctx=cv.getContext('2d');
-function draw(){let g=ctx.createLinearGradient(0,0,0,900);g.addColorStop(0,s.theme==='Midnight'?'#10283e':s.theme==='Frost'?'#608fa7':'#612d39');g.addColorStop(1,'#234c55');ctx.fillStyle=g;ctx.fillRect(0,0,720,900);ctx.fillStyle='#ffffff88';for(let i=0;i<100;i++){ctx.beginPath();ctx.arc(i*137%720,i*83%840,1+i%3,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#dcecef';ctx.beginPath();ctx.ellipse(360,790,315,42,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#865b42';ctx.fillRect(335,680,50,100);for(let i=0;i<4;i++){let y=120+i*135,w=110+i*55;ctx.fillStyle=['#347c66','#286d56','#205d49','#194d3d'][i];ctx.beginPath();ctx.moveTo(360,y);ctx.quadraticCurveTo(360-w*.55,y+145,360-w,y+240);ctx.quadraticCurveTo(360,y+285,360+w,y+240);ctx.quadraticCurveTo(360+w*.55,y+145,360,y);ctx.fill()}ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='40px serif';s.decor.forEach(o=>ctx.fillText(o.symbol,o.x,o.y));ctx.fillStyle='#ffe2a5';ctx.font='bold 30px Georgia';ctx.fillText('Merry Christmas!',360,46);ctx.font='22px system-ui';ctx.fillText(school,360,825,680);ctx.font='18px system-ui';ctx.fillText([s.code?'Class '+s.code:'Christmas Quest 2026',s.teacher||''].filter(Boolean).join(' · '),360,862,680)}
-ornaments.forEach(sym=>{let b=button(sym,()=>{chosen=sym;pal.querySelectorAll('button').forEach(x=>x.classList.toggle('selected',x===b))},pal);b.setAttribute('aria-label','Select '+sym);if(sym===chosen)b.classList.add('selected')});let theme=el('select','');['Midnight','Frost','Berry'].forEach(x=>theme.add(new Option(x,x)));theme.value=s.theme;theme.setAttribute('aria-label','Background theme');theme.onchange=()=>{s.theme=theme.value;save();draw()};tools.append(el('p','Background'),theme);
-function add(x,y){if(s.decor.length>=180)return;s.decor.push({symbol:chosen,x,y});save();draw()}
-button('Add ornament at centre',()=>add(360,430),tools);button('Remove last ornament',()=>{s.decor.pop();save();draw()},tools);button('Clear decorations',()=>{if(confirm('Clear your tree decorations?')){s.decor=[];save();draw()}},tools);
-let drag=-1;function pos(e){let r=cv.getBoundingClientRect();return{x:Math.max(20,Math.min(700,(e.clientX-r.left)*720/r.width)),y:Math.max(85,Math.min(805,(e.clientY-r.top)*900/r.height))}}
-cv.onpointerdown=e=>{let v=pos(e);drag=s.decor.findLastIndex(o=>Math.hypot(o.x-v.x,o.y-v.y)<26);if(drag<0){add(v.x,v.y);drag=s.decor.length-1}cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag>=0&&s.decor[drag]){Object.assign(s.decor[drag],pos(e));draw()}};cv.onpointerup=cv.onpointercancel=()=>{drag=-1;save()};cv.onkeydown=e=>{let o=s.decor.at(-1),d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(o&&d){e.preventDefault();o.x=Math.max(20,Math.min(700,o.x+d[0]));o.y=Math.max(85,Math.min(805,o.y+d[1]));save();draw()}};
-button('Download competition artwork (PNG)',()=>{let a=el('a','');a.download='Christmas-tree-'+(s.code||'class').replace(/[^a-z0-9_-]/gi,'-')+'.png';a.href=cv.toDataURL('image/png');a.click()},tools,'gold');tools.append(el('p','Send the downloaded image to your school organiser. No student names or accounts needed.'));button('Back to village',map,tools);draw()}
+import { schools, introduction } from './schools.js';
+import { missions } from './missions.js';
+import { el, button } from './dom.js';
+import { playClip, startSound, stopClip, setMusic } from './audio.js';
+import { stateFor } from './state.js';
+import { openStudio } from './studio.js';
+
+const schoolId = document.body.dataset.school;
+const school = schools[schoolId];
+const { state, save, reset } = stateFor(schoolId, school.previousName);
+const app = document.querySelector('#app');
+let sound = false;
+let music = false;
+let audioRevision = 0;
+let celebration = false;
+
+document.querySelector('#school').textContent = school.name;
+document.title = 'Christmas Quest 2026 | ' + school.name;
+
+function toggle(node, active, label) {
+  node.textContent = label;
+  node.setAttribute('aria-pressed', String(active));
+}
+
+const soundButton = document.querySelector('#sound');
+const musicButton = document.querySelector('#music');
+const audioNote = document.querySelector('#audio-note');
+
+function enableSound(value) {
+  audioRevision++;
+  sound = value;
+  startSound(value);
+  toggle(soundButton, value, value ? 'Sound on' : 'Sound off');
+  musicButton.disabled = !value;
+  audioNote.textContent = '';
+}
+
+soundButton.onclick = () => enableSound(!sound);
+musicButton.onclick = () => {
+  music = !music;
+  setMusic(music);
+  toggle(musicButton, music, music ? 'Music on' : 'Music off');
+};
+
+function screen(title, subtitle, style = '') {
+  audioRevision++;
+  stopClip();
+  audioNote.textContent = '';
+  const panel = el('section', '', 'panel ' + style);
+  const heading = el('h1', title);
+  heading.tabIndex = -1;
+  panel.append(heading);
+  if (subtitle) panel.append(el('p', subtitle, 'lead'));
+  app.replaceChildren(panel);
+  if (document.activeElement?.tagName !== 'INPUT') heading.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+  return panel;
+}
+
+async function hear(id) {
+  if (!sound) enableSound(true);
+  const revision = ++audioRevision;
+  audioNote.textContent = '';
+  const played = await playClip(id);
+  if (!played && revision === audioRevision) audioNote.textContent = 'Audio is unavailable. Use the written clue or transcript.';
+}
+
+function narration(parent, id, label, transcript) {
+  const block = el('div', '', 'narration');
+  button(label, () => hear(id), block);
+  const details = el('details');
+  details.append(el('summary', 'Transcript'), el('p', transcript));
+  block.append(details);
+  parent.append(block);
+}
+
+function field(form, label, name, value, example, size) {
+  const wrapper = el('label', label);
+  const input = el('input');
+  input.name = name;
+  input.value = value;
+  input.placeholder = example;
+  input.maxLength = size;
+  input.autocomplete = 'off';
+  input.required = true;
+  wrapper.append(input);
+  form.append(wrapper);
+  return input;
+}
+
+function home(settings = false) {
+  const panel = screen(settings ? 'Class details' : 'The Lost Magic of Christmas',
+    settings ? 'These details appear on your class’s competition postcard.' : 'Five missing stars. One winter village. A Christmas adventure for your whole class.',
+    settings ? '' : 'hero');
+  if (!settings) {
+    const brand = el('p', 'Christmas Quest 2026', 'eyebrow');
+    panel.prepend(brand);
+    narration(panel, schoolId + '-welcome', 'Play school welcome', school.welcome);
+    narration(panel, 'intro', 'Play the story', introduction);
+  }
+
+  const form = el('form', '', 'setup');
+  const teacher = field(form, 'Teacher name', 'teacher', state.teacher, 'e.g. Ms Murphy', 60);
+  const code = field(form, 'Class / Tutor group', 'code', state.code, 'e.g. 2A', 24);
+  const disclosure = el('p', 'Use your tutor group or class code. Details and progress stay in this browser.');
+  disclosure.className = 'setup-note';
+  form.append(disclosure);
+  const actions = el('div', '', 'actions setup-actions');
+  const submit = el('button', settings ? 'Save class details' : state.started ? 'Continue with these details' : 'Begin adventure', 'gold');
+  submit.type = 'submit';
+  actions.append(submit);
+  if (state.started) {
+    button(settings ? 'Cancel' : 'Resume saved adventure', showMap, actions);
+    button('Start a new class', () => {
+      if (!confirm('Replace the saved progress and artwork for this school on this browser?')) return;
+      reset();
+      celebration = false;
+      save();
+      home();
+    }, actions);
+  }
+  form.append(actions);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const input of [teacher, code]) {
+      if (!input.value.trim()) {
+        input.value = '';
+        input.reportValidity();
+        return;
+      }
+    }
+    state.teacher = teacher.value.trim();
+    state.code = code.value.trim();
+    state.started = true;
+    save();
+    showMap();
+  });
+  panel.append(form);
+}
+
+function showMap() {
+  const panel = screen('The winter village', 'Choose a place to visit. Talk through each clue and agree on an answer together.', 'village');
+  const meter = el('div', '', 'meter');
+  meter.append(el('span', '★'.repeat(state.done.length) + '☆'.repeat(5 - state.done.length), 'stars'),
+    el('span', state.done.length + ' of 5 stars restored'));
+  meter.firstElementChild.setAttribute('aria-hidden', 'true');
+  panel.append(meter);
+
+  const map = el('div', '', 'map');
+  missions.forEach((mission, index) => {
+    const done = state.done.includes(index);
+    const stop = button('', () => missionEntry(index), map, 'stop stop-' + mission.id + (done ? ' restored' : ''));
+    const symbol = el('span', done ? '★' : mission.icon, 'map-icon');
+    symbol.setAttribute('aria-hidden', 'true');
+    stop.append(symbol, el('strong', mission.name), el('small', done ? mission.star + ' Star restored' : state.progress[mission.id] ? 'Continue mission' : 'Visit'));
+  });
+  panel.append(map);
+
+  const actions = el('div', '', 'actions map-actions');
+  if (state.done.length === 5) button('Open Snow Globe Studio', studio, actions, 'gold');
+  else actions.append(el('p', 'Restore all five stars to unlock Snow Globe Studio.'));
+  button('Class details', () => home(true), actions);
+  if (document.fullscreenEnabled) {
+    button('Toggle full screen', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        audioNote.textContent = 'Full screen is unavailable in this browser.';
+      }
+    }, actions);
+  }
+  panel.append(actions);
+}
+
+function missionEntry(index) {
+  const mission = missions[index];
+  const panel = screen(mission.name, mission.star + ' Star · ' + mission.challenges.length + ' challenges', 'mission ' + mission.id);
+  panel.append(el('p', mission.intro, 'story'));
+  const step = state.done.includes(index) ? 0 : savedStep(mission);
+  const actions = el('div', '', 'actions');
+  button(step ? 'Continue mission' : 'Start mission', () => challenge(index, step), actions, 'gold');
+  button('Back to village', showMap, actions);
+  narration(panel, mission.id, 'Play mission introduction', mission.intro);
+  panel.append(actions);
+}
+
+function savedStep(mission) {
+  const step = state.progress[mission.id];
+  return Number.isInteger(step) && step > 0 && step < mission.challenges.length ? step : 0;
+}
+
+function challenge(index, step) {
+  const mission = missions[index];
+  const question = mission.challenges[step];
+  const panel = screen(mission.name, 'Challenge ' + (step + 1) + ' of ' + mission.challenges.length, 'challenge ' + mission.id);
+  panel.append(el('h2', question.prompt, 'question'));
+  if (question.props) {
+    const props = el('ul', '', 'props');
+    question.props.forEach(prop => props.append(el('li', prop)));
+    panel.append(props);
+  }
+  if (question.audio) button('Play or replay the sound', () => hear(question.audio), panel, 'audio-clue');
+
+  const choices = el('div', '', 'answers');
+  const selected = el('ol', '', 'sequence');
+  const feedback = el('p', '', 'feedback');
+  feedback.setAttribute('role', 'status');
+  const hint = el('details');
+  hint.append(el('summary', question.audio ? 'Read a written clue' : 'Show a hint'), el('p', question.hint));
+  const actions = el('div', '', 'actions');
+  const next = button(step === mission.challenges.length - 1 ? 'Recover the star' : 'Next challenge', () => {
+    if (step + 1 === mission.challenges.length) complete(index);
+    else challenge(index, step + 1);
+  }, actions, 'gold');
+  next.hidden = true;
+  let picked = 0;
+
+  function correct(revealed = false) {
+    if (revealed && question.sequence) {
+      selected.replaceChildren(...question.sequence.map(i => el('li', question.options[i])));
+    }
+    choices.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    feedback.textContent = (revealed ? '' : 'Well done, team. ') + question.explanation;
+    feedback.classList.add('success');
+    reveal.hidden = true;
+    next.hidden = false;
+    next.focus();
+    if (!state.done.includes(index) && step + 1 < mission.challenges.length) {
+      state.progress[mission.id] = step + 1;
+      save();
+    }
+  }
+
+  if (question.sequence) {
+    choices.append(el('p', 'Choose one item at a time, starting with the first.', 'sequence-instruction'), selected);
+  }
+  question.options.forEach((option, i) => button(option, event => {
+    if (question.sequence) {
+      if (question.sequence[picked] === i) {
+        selected.append(el('li', option));
+        event.currentTarget.disabled = true;
+        picked++;
+        if (picked === question.sequence.length) correct();
+        else {
+          feedback.textContent = 'Placed. Which comes next?';
+          choices.querySelector('button:not(:disabled)')?.focus();
+        }
+      } else feedback.textContent = 'Try a different item for this position.';
+    } else if (question.answer === i) correct();
+    else feedback.textContent = 'Try another answer, or open the hint and discuss it as a class.';
+  }, choices));
+
+  const reveal = button('Reveal and continue', () => correct(true), actions);
+  button('Back to village', showMap, actions);
+  panel.append(choices, feedback, hint, actions);
+}
+
+function complete(index) {
+  const mission = missions[index];
+  const newStar = !state.done.includes(index);
+  if (newStar) state.done.push(index);
+  delete state.progress[mission.id];
+  save();
+  const all = state.done.length === 5;
+  const panel = screen(mission.star + ' Star restored', mission.reward, 'reward ' + mission.id);
+  const star = el('div', '★', 'reward-star');
+  star.setAttribute('aria-hidden', 'true');
+  panel.append(star, el('p', all ? 'All five stars are back. Your class has unlocked Snow Globe Studio.' : state.done.length + ' of 5 stars restored.'));
+  const actions = el('div', '', 'actions');
+  if (all) button('Open the studio gift', () => { celebration = true; studio(); }, actions, 'gold');
+  button('Return to village', showMap, actions, all ? '' : 'gold');
+  panel.append(actions);
+  if (newStar) playClip(all ? 'celebrate' : 'star', { explicit: false });
+}
+
+function studio() {
+  if (state.done.length !== 5) return showMap();
+  const panel = screen('Snow Globe Studio', 'Make a Christmas postcard together. Take turns choosing what to add and where to place it.', 'studio-panel');
+  if (celebration) {
+    playClip('gift', { explicit: false });
+    celebration = false;
+  }
+  narration(panel, schoolId + '-finale', 'Play school farewell', school.finale);
+  openStudio({ panel, state, save, school, showMap, editDetails: () => home(true) });
+}
+
 home();

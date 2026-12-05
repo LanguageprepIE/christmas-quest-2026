@@ -90,6 +90,7 @@ input, select { display: block; background: #101e2d; color: var(--text); padding
 input { width: 100%; margin-top: .2rem; }
 .setup-note, .setup-actions { grid-column: 1 / -1; }
 .setup-note { margin: 0; color: var(--muted); }
+.school-credit { margin: 1.15rem 0 0; font-size: .85rem; color: var(--muted); }
 .meter { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; margin-bottom: .6rem; font-weight: 700; }
 .stars { color: var(--gold); font-size: 1.65rem; letter-spacing: .14em; }
 .map {

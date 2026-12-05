@@ -1,4 +1,4 @@
-import { schools, introduction } from './schools.js';
+import { schools, introduction } from './schools.js?v=credits-1';
 import { missions } from './missions.js?v=repairs-1';
 import { el, button } from './dom.js';
 import { playClip, startSound, stopClip, setMusic } from './audio.js';
@@ -142,6 +142,7 @@ function home(settings = false) {
     showMap();
   });
   panel.append(form);
+  if (!settings) panel.append(el('p', 'Created by ' + school.credit, 'school-credit'));
 }
 
 function showMap() {

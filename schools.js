@@ -3,7 +3,8 @@ export const schools = {
     name: 'Ardgillan Community College',
     credit: 'Sr. Martín',
     radioCall: 'Ardgillan listening post · Balbriggan',
-    radioPortrait: 'radio-keeper-ardgillan.webp',
+    radioPortrait: 'radio-keeper-ardgillan-lc.webp',
+    radioUniformCrest: true,
     letterGreeting: 'Dear Ardgillan crew,',
     crest: 'ardgillan-crest.jpg',
     previousName: 'Ardgillan Community College',
@@ -14,7 +15,7 @@ export const schools = {
     name: 'St. Mary’s Diocesan School, Drogheda',
     credit: "Ann O'Neill",
     radioCall: 'St. Mary’s listening post · Drogheda',
-    radioPortrait: 'radio-keeper-st-marys.webp',
+    radioPortrait: 'radio-keeper-st-marys-lc.webp',
     letterGreeting: 'Dear St. Mary’s crew,',
     crest: 'st-marys-crest.png',
     previousName: "St. Mary's DS, Drogheda",
@@ -23,4 +24,4 @@ export const schools = {
   }
 };
 
-export const introduction = 'On the longest night of winter, five stars went missing. Now the cinema is dark, the radio has gone quiet, and the village is waiting for you. Pick a place to visit. Talk each clue through, and bring the five stars home together.';
+export const introduction = 'This is the Radio Keeper. On the longest night of winter, five stars went missing. Now the cinema is dark, the radio has gone quiet, and the village is waiting for you. Pick a place to visit. Talk each clue through, and bring the five stars home together.';

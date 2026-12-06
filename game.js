@@ -1,7 +1,7 @@
-import { schools, introduction } from './schools.js?v=uniforms-1';
+import { schools, introduction } from './schools.js?v=jemmy-1';
 import { missions } from './missions.js?v=keeper-1';
 import { el, button } from './dom.js';
-import { playClip, startSound, stopClip, setMusic } from './audio.js';
+import { playClip, startSound, stopClip, setMusic } from './audio.js?v=jemmy-1';
 import { stateFor } from './state.js';
 import { openStudio } from './studio.js?v=postcard-1';
 import { evidence, illustration } from './challenge-art.js';
@@ -82,14 +82,21 @@ function narration(parent, id, label, transcript) {
 
 function keeperBriefing(parent, clips) {
   const card = el('div', '', 'keeper-briefing');
+  const frame = el('div', '', 'keeper-portrait');
   const portrait = el('img');
   portrait.src = new URL('./assets/' + school.radioPortrait, import.meta.url);
   portrait.alt = '';
   portrait.width = portrait.height = 88;
+  frame.append(portrait);
+  if (school.radioUniformCrest) {
+    const badge = crest.cloneNode();
+    badge.className = 'keeper-uniform-crest';
+    frame.append(badge);
+  }
   const controls = el('div');
   controls.append(el('p', 'The Radio Keeper', 'keeper-name'));
   clips.forEach(clip => narration(controls, ...clip));
-  card.append(portrait, controls);
+  card.append(frame, controls);
   parent.append(card);
 }
 

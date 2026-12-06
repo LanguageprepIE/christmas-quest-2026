@@ -94,12 +94,26 @@ h2 { font: 700 clamp(1.3rem, 2.55vw, 2.25rem)/1.18 Georgia, serif; }
   border-radius: .8rem;
   background: #101e2ded;
 }
-.keeper-briefing > img {
+.keeper-portrait {
+  position: relative;
   width: clamp(56px, 8vw, 88px);
+  align-self: start;
+}
+.keeper-portrait > img:first-child {
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: .5rem;
+}
+.keeper-uniform-crest {
+  position: absolute;
+  width: 11.5%;
+  left: 74%;
+  top: 77%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
 }
 .keeper-name { color: var(--gold); font-weight: 700; margin: 0 0 .35rem; }
 .keeper-briefing .narration:last-child { margin-bottom: 0; }

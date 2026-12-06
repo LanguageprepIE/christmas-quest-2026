@@ -1,4 +1,4 @@
-const url = name => new URL('./assets/audio/' + name + '.mp3', import.meta.url);
+const url = name => new URL('./assets/audio/' + name + '.mp3?v=jemmy-1', import.meta.url);
 const foreground = new Audio();
 const background = new Audio(url('lanterns'));
 background.loop = true;

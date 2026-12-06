@@ -63,7 +63,7 @@ Each challenge switches on one repair indicator. Completing a mission relights i
 | Christmas Around the World | Kept the Australian summer and Spanish grapes. Replaced the cake and simple date questions. | GPS repairs covering Japanese fried chicken, the Australian summer, the Spanish New Year and Dingle’s Wren’s Day. |
 | The Christmas Post Office | Kept the postbox cipher, scrambled letter and kindness riddle. | Added an illustrated parcel-routing mystery. |
 
-Christmas FM plays local MP3s. The opening Jingle Bells challenge uses an original arrangement and a waveform reversal. The newer recording-based challenges ask the class to locate a loop, patch missing music and compare continuations. Written hints are available and the repaired clips play after solving. The five Alan Ace emergency briefings are recorded MP3s with transcripts.
+Christmas FM plays local MP3s. The opening asks players to diagnose a waveform reversal in Kevin MacLeod’s Jingle Bells recording. The newer recording-based challenges ask the class to locate a loop, patch missing music and compare continuations. Written hints are available and the repaired clips play after solving. The five Alan Ace emergency briefings are recorded MP3s with transcripts.
 
 Cultural references: [JNTO](https://www.japan.travel/en/blog/finding-new-traditions-with-christmas-and-new-year-s-eve-in-japan/), [Spain’s tourism board](https://www.spain.info/en/discover-spain/new-years-eve-spain/), [Dingle Peninsula](https://www.dingle-peninsula.ie/what-s-happening/item/december-26-wren-s-day.html).
 
@@ -72,8 +72,9 @@ The studio uses indexed, transparent PNG sprite sheets for both the catalogue an
 
 ### Christmas FM recording credits
 
-The three recordings below are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game also lists the credits after the radio mission. The MP3s are local excerpts with level matching and fades.
+The recordings below are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game also lists the credits after the radio mission. The MP3s are local excerpts with level matching and fades.
 
+- [Jingle Bells](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187) by Kevin MacLeod (incompetech.com). Excerpt and waveform reversal.
 - [Carol of the Bells (Celtic Version)](https://creatorchords.com/music/carol-of-the-bells-celtic-version/) by Alexander Nakarada (CreatorChords). Four blocks and an edited repeat in block 3.
 - [Joy To The World](https://holiznacc0.bandcamp.com/track/joy-to-the-world) by HoliznaCC0. One muted section and alternative patches using reordered or pitch-shifted audio.
 - [Oh Holy Night](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100127) by Kevin MacLeod (incompetech.com). The original continuation plus a pitch-shifted variant and another passage from the same recording.

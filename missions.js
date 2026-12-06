@@ -59,6 +59,8 @@ export const missions = [
     intro:'Christmas FM is broadcasting backwards. Our best engineer is a reindeer who thinks the volume knob is a biscuit. Over to you.',
     reward:'The mast is back on air. The reindeer is banned from touching the controls until Boxing Day.',
     credits:[
+      ['Jingle Bells — Kevin MacLeod (incompetech.com)',
+       'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187', 'Excerpt and waveform reversal'],
       ['Carol of the Bells (Celtic Version) — Alexander Nakarada (CreatorChords)',
        'https://creatorchords.com/music/carol-of-the-bells-celtic-version/', 'Excerpt and audio loop edit'],
       ['Joy To The World — HoliznaCC0',
@@ -67,10 +69,12 @@ export const missions = [
        'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100127', 'Excerpts and alternative endings']
     ],
     challenges:[
-      choice('The tape is running backwards. Which carol did the DJ put on?',
-        ['Deck the Halls','Jingle Bells','Silent Night'],1,'Near the end, listen for a group of three repeated pitches, twice. Think of a sleigh.',
-        'That repeated rhythm belongs to the Jingle Bells chorus.','Tape direction fixed',
-        {audio:'fm-reverse',repaired:'jingle-bells'}),
+      choice('The reel deck has three fault lights and the engineer has gone for tea. Listen to the recording. Which control should the class reset?',
+        ['Playback direction','Playback speed','Loop switch'],0,
+        'Listen to how the notes begin and end. Do they strike and fade as usual, or swell up and then stop?',
+        'The tape is running backwards. Reversing it restores the natural piano and bell attacks and the original tune.',
+        'Tape direction fixed',
+        {audio:'fm-piano-backwards',repaired:'fm-piano-intact'}),
       choice('The loop button got stuck during rehearsal. Listen to the broadcast, then check the four blocks. Which block repeats the same beat and jumps ahead?',
         ['Block 1','Block 2','Block 3','Block 4'],2,
         'Play blocks 2 and 3 back to back. Listen for an exact echo, like a DJ accidentally hitting the same button twice.',

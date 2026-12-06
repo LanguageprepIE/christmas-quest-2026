@@ -38,7 +38,7 @@ The original repository was already a static two-edition game with five shared m
 
 ## Local preview and GitHub Pages
 
-Run `python3 -m http.server 8000` from the repository root, then open `http://localhost:8000/`. The site uses native browser modules and needs no package install or build step.
+Run `python3 -m http.server 8000` from the repository root, then open `http://localhost:8000/ardgillan/` or `http://localhost:8000/st-marys/` directly. The old project root forwards to Ardgillan. The site uses native browser modules and needs no package install or build step.
 
 In [repository Pages settings](https://github.com/LanguageprepIE/christmas-quest-2026/settings/pages), choose **Deploy from a branch**, select **main** and **/(root)**, and save. This repository includes `.nojekyll` and uses relative references to work under the project prefix.
 
@@ -58,7 +58,7 @@ Each challenge switches on one repair indicator. Completing a mission relights i
 | Stop | Audit of the previous challenges | Repairs in the new edition |
 | --- | --- | --- |
 | The Christmas Cinema | Kept Scrooge’s visitor order. Reworked the Home Alone props and replaced the plot-summary question about The Polar Express. | Absurd film listing, illustrated title rebus, two-take visual difference, booking order. |
-| The Elves’ Workshop | Kept the mislabelled parcels. Replaced the repeating pattern and weight sort. | Clickable shelf search, replayable visual memory shutter, label deduction and dispatch timeline logic. |
+| The Elves’ Workshop | Kept the mislabelled parcels. Replaced the repeating pattern and weight sort. | Three-stop route deduction, two camera frames with two swaps to compare, label deduction and dispatch timeline logic. |
 | Christmas FM | Kept the sleigh-bell identification and both traditional melodies. Replaced the two straightforward name-that-tune prompts. | Reversed Jingle Bells waveform, sped-up Silent Night, kitchen-percussion Deck the Halls, sleigh bells and a three-ending listening patch. |
 | Christmas Around the World | Kept the Australian summer and Spanish grapes. Replaced the cake and simple date questions. | GPS repairs covering Japanese fried chicken, the Australian summer, the Spanish New Year and Dingle’s Wren’s Day. |
 | The Christmas Post Office | Kept the postbox cipher, scrambled letter and kindness riddle. | Added an illustrated parcel-routing mystery. |

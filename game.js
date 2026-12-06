@@ -1,5 +1,5 @@
 import { schools, introduction } from './schools.js?v=credits-1';
-import { missions } from './missions.js?v=repairs-1';
+import { missions } from './missions.js?v=workshop-1';
 import { el, button } from './dom.js';
 import { playClip, startSound, stopClip, setMusic } from './audio.js';
 import { stateFor } from './state.js';
@@ -339,14 +339,19 @@ function challenge(index, step) {
   reveal.hidden = true;
   button('Back to village', showMap, actions);
   if (question.memory) {
-    const board=evidence(question.memory);
+    const photo=el('section');
+    photo.append(el('h3','Dispatch photo'),evidence(question.memory));
+    const camera=el('section');
+    camera.append(el('h3','Live camera'),evidence(question.liveFrame));
+    camera.hidden=true;
     choices.hidden=true;
-    const shutter=button('Close the camera frame and answer',()=>{
-      board.hidden=!board.hidden;
-      choices.hidden=!board.hidden;
-      shutter.textContent=board.hidden?'Reopen the camera frame':'Close the camera frame and answer';
+    panel.append(photo);
+    button('Switch to live camera',event=>{
+      photo.hidden=!photo.hidden;
+      choices.hidden=camera.hidden=!photo.hidden;
+      event.currentTarget.textContent=photo.hidden?'Reopen dispatch photo':'Switch to live camera';
     },panel);
-    panel.insertBefore(board,shutter);
+    panel.append(camera);
   }
   if (question.before) {
     const comparison = el('div','','clue-comparison');

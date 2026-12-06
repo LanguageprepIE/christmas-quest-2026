@@ -1,7 +1,7 @@
 const choice = (prompt, options, answer, hint, explanation, repair, extra = {}) =>
   ({ prompt, options, answer, hint, explanation, repair, ...extra });
-const order = (prompt, options, sequence, hint, explanation, repair) =>
-  ({ prompt, options, sequence, hint, explanation, repair });
+const order = (prompt, options, sequence, hint, explanation, repair, extra = {}) =>
+  ({ prompt, options, sequence, hint, explanation, repair, ...extra });
 
 export const missions = [
   {
@@ -32,14 +32,20 @@ export const missions = [
     intro:'Every label in the workshop is wrong. The elves have formed a committee, which has produced another wrong label. We may be here some time.',
     reward:'The conveyor is back in business. Someone has finally taken the nutcracker out of management.',
     challenges:[
-      choice('The foreman insists the missing teddy is “on its tea break”. Search the shelf and tap its slot.',
-        ['A','B','C','D','E','F','G','H','I'],7,'Look just left of the skis.',
-        'The teddy was on the bottom shelf, between the bell and the skis.','Inventory recovered',
-        {board:['objects-4','decorations-2','lights-1','animals-0','decorations-5','objects-5','decorations-3','objects-2','objects-6']}),
-      choice('The camera has one good frame left. Study the conveyor, then close the frame. What was directly right of the sleigh?',
-        ['The owl','The lantern','The snowman'],1,'Reopen the frame if you need it. Start with the middle row.',
-        'The sleigh and lantern were neighbours on the middle row.','Camera buffer restored',
-        {memory:['decorations-0','characters-4','animals-3','objects-0','lights-1','objects-4','trees-4','decorations-3','objects-1']}),
+      order('The robot lost its three-stop route. Reconstruct it from the engineer’s notes, then tap the slots in order.',
+        ['A','B','C','D','E','F','G','H','I'],[0,3,7],
+        'Work backwards from the second stop. Which of the two top corners could lead to it?',
+        'A is the only top corner directly above an animal in D. H is on the bottom shelf, in the same column as the presents in B.',
+        'Pickup route recovered',
+        {props:['Start in a corner of the top shelf.','The second stop is directly below the first and holds an animal.','Finish on the bottom shelf, in the same column as the stack of presents.'],
+         board:['objects-4','decorations-2','lights-1','animals-0','decorations-5','objects-5','decorations-3','objects-2','objects-6']}),
+      choice('Study the dispatch photo, then switch to the live camera. Two pairs of objects traded places. Which pair moved between different shelves?',
+        ['A and F','D and F','B and H','C and I'],2,
+        'Some objects changed columns only. Compare what was in the middle slot of each shelf.',
+        'B and H traded the snowman and the bell between the top and bottom shelves. D and F also swapped, but stayed on the middle shelf.',
+        'Camera buffer restored',
+        {memory:['decorations-0','characters-4','animals-3','objects-0','lights-1','objects-4','trees-4','decorations-3','objects-1'],
+         liveFrame:['decorations-0','decorations-3','animals-3','objects-4','lights-1','objects-0','trees-4','characters-4','objects-1']}),
       choice('The cards say BOOK, SCARF and TOY. All three are wrong. The BOOK parcel contains the scarf. What is inside the TOY parcel?',
         ['The toy','The scarf','The book'],2,'The TOY parcel cannot hold the toy. The scarf is already in the BOOK parcel.',
         'The TOY parcel holds the book, leaving the toy for the parcel labelled SCARF.','Labels repaired'),

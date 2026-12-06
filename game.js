@@ -1,5 +1,5 @@
 import { schools, introduction } from './schools.js?v=credits-1';
-import { missions } from './missions.js?v=workshop-1';
+import { missions } from './missions.js?v=fm-1';
 import { el, button } from './dom.js';
 import { playClip, startSound, stopClip, setMusic } from './audio.js';
 import { stateFor } from './state.js';
@@ -377,6 +377,22 @@ function complete(index) {
   star.setAttribute('aria-hidden', 'true');
   panel.append(star, el('p', all ? 'All five stars are back. Your class has unlocked Snow Globe Studio.' : state.done.length + ' of 5 stars restored.'));
   if (all) panel.classList.add('village-finale');
+  if (mission.credits) {
+    const details=el('details');
+    details.append(el('summary','Christmas FM music credits'));
+    const list=el('ul');
+    for (const [title,source,changes] of mission.credits) {
+      const row=el('li');
+      const track=el('a',title);
+      track.href=source;
+      const licence=el('a','CC BY 4.0');
+      licence.href='https://creativecommons.org/licenses/by/4.0/';
+      row.append(track,' · ',licence,' · '+changes);
+      list.append(row);
+    }
+    details.append(list);
+    panel.append(details);
+  }
   const actions = el('div', '', 'actions');
   if (all) button('Open the studio gift', () => { celebration = true; studio(); }, actions, 'gold');
   button('Return to village', showMap, actions, all ? '' : 'gold');

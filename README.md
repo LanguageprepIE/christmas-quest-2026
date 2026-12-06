@@ -59,12 +59,21 @@ Each challenge switches on one repair indicator. Completing a mission relights i
 | --- | --- | --- |
 | The Christmas Cinema | Kept Scrooge’s visitor order. Reworked the Home Alone props and replaced the plot-summary question about The Polar Express. | Absurd film listing, illustrated title rebus, two-take visual difference, booking order. |
 | The Elves’ Workshop | Kept the mislabelled parcels. Replaced the repeating pattern and weight sort. | Three-stop route deduction, two camera frames with two swaps to compare, label deduction and dispatch timeline logic. |
-| Christmas FM | Kept the sleigh-bell identification and both traditional melodies. Replaced the two straightforward name-that-tune prompts. | Reversed Jingle Bells waveform, sped-up Silent Night, kitchen-percussion Deck the Halls, sleigh bells and a three-ending listening patch. |
+| Christmas FM | Kept the sleigh-bell identification and the reversed Jingle Bells opener. Replaced the speed, instrument and ending challenges. | Reversed Jingle Bells, a stuck loop in Carol of the Bells, a missing section in Joy to the World, sleigh bells and an interrupted O Holy Night recording. |
 | Christmas Around the World | Kept the Australian summer and Spanish grapes. Replaced the cake and simple date questions. | GPS repairs covering Japanese fried chicken, the Australian summer, the Spanish New Year and Dingle’s Wren’s Day. |
 | The Christmas Post Office | Kept the postbox cipher, scrambled letter and kindness riddle. | Added an illustrated parcel-routing mystery. |
 
-Christmas FM recordings are local arrangements of traditional public-domain tunes, made by the repository’s audio script. The reversed recording is a waveform reversal and the faster cue preserves pitch. Both have written hints, and the normal versions are available after solving. The five Alan Ace emergency briefings are recorded MP3s with transcripts.
+Christmas FM plays local MP3s. The opening Jingle Bells challenge uses an original arrangement and a waveform reversal. The newer recording-based challenges ask the class to locate a loop, patch missing music and compare continuations. Written hints are available and the repaired clips play after solving. The five Alan Ace emergency briefings are recorded MP3s with transcripts.
 
 Cultural references: [JNTO](https://www.japan.travel/en/blog/finding-new-traditions-with-christmas-and-new-year-s-eve-in-japan/), [Spain’s tourism board](https://www.spain.info/en/discover-spain/new-years-eve-spain/), [Dingle Peninsula](https://www.dingle-peninsula.ie/what-s-happening/item/december-26-wren-s-day.html).
 
 The studio uses indexed, transparent PNG sprite sheets for both the catalogue and its canvas. An existing WebP serves as a fallback if a PNG fails. The two school entry pages version their scripts during this deployment. A category becomes available for placement only after its art has loaded, and the postcard waits for all the art used on it.
+
+
+### Christmas FM recording credits
+
+The three recordings below are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game also lists the credits after the radio mission. The MP3s are local excerpts with level matching and fades.
+
+- [Carol of the Bells (Celtic Version)](https://creatorchords.com/music/carol-of-the-bells-celtic-version/) by Alexander Nakarada (CreatorChords). Four blocks and an edited repeat in block 3.
+- [Joy To The World](https://holiznacc0.bandcamp.com/track/joy-to-the-world) by HoliznaCC0. One muted section and alternative patches using reordered or pitch-shifted audio.
+- [Oh Holy Night](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100127) by Kevin MacLeod (incompetech.com). The original continuation plus a pitch-shifted variant and another passage from the same recording.

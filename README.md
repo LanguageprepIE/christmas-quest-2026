@@ -57,7 +57,7 @@ Each challenge switches on one repair indicator. Completing a mission relights i
 
 | Stop | Audit of the previous challenges | Repairs in the new edition |
 | --- | --- | --- |
-| The Christmas Cinema | Kept Scrooge’s visitor order. Reworked the Home Alone props and replaced the plot-summary question about The Polar Express. | Absurd film listing, illustrated title rebus, two-take visual difference, booking order. |
+| The Christmas Cinema | Kept Scrooge’s visitor order. Reworked the Home Alone props and replaced the plot-summary question about The Polar Express. | Absurd film listing, reel deduction from a prop and screening schedule, three-step continuity repair, booking order. |
 | The Elves’ Workshop | Kept the mislabelled parcels. Replaced the repeating pattern and weight sort. | Three-stop route deduction, two camera frames with two swaps to compare, label deduction and dispatch timeline logic. |
 | Christmas FM | Kept the sleigh-bell identification and the reversed Jingle Bells opener. Replaced the speed, instrument and ending challenges. | Reversed Jingle Bells, a stuck loop in Carol of the Bells, a missing section in Joy to the World, sleigh bells and an interrupted O Holy Night recording. |
 | Christmas Around the World | Kept the Australian summer and Spanish grapes. Replaced the cake and simple date questions. | GPS repairs covering Japanese fried chicken, the Australian summer, the Spanish New Year and Dingle’s Wren’s Day. |

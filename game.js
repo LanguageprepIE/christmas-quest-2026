@@ -1,5 +1,5 @@
 import { schools, introduction } from './schools.js?v=credits-1';
-import { missions } from './missions.js?v=fm-2';
+import { missions } from './missions.js?v=cinema-1';
 import { el, button } from './dom.js';
 import { playClip, startSound, stopClip, setMusic } from './audio.js';
 import { stateFor } from './state.js';

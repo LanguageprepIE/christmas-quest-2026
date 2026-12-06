@@ -139,7 +139,8 @@ export const missions = [
       order('The wind scattered a letter. Choose the lines in the order you would read them.',
         ['From the winter village','Wishing you a wonderful Christmas.','Dear friends,','Thank you for bringing our lights back.'],
         [2,3,1,0],'Start with the greeting and finish with who sent it.',
-        'The greeting comes first, then the message, the good wishes and the signature.','Letter reassembled'),
+        'The greeting comes first, then the message, the good wishes and the signature.','Letter reassembled',
+        {schoolLetter:true}),
       choice('You can give me without buying me. The more you share me, the more there is. What am I?',
         ['Wrapping paper','Kindness','Snow'],1,'Think of something you can offer another person today.',
         'Kindness is something the whole class can bring. Invite someone to name one small act of kindness.','Thank-you delivered')

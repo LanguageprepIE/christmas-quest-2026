@@ -1,5 +1,5 @@
-import { schools, introduction } from './schools.js?v=credits-1';
-import { missions } from './missions.js?v=cinema-1';
+import { schools, introduction } from './schools.js?v=keeper-1';
+import { missions } from './missions.js?v=keeper-1';
 import { el, button } from './dom.js';
 import { playClip, startSound, stopClip, setMusic } from './audio.js';
 import { stateFor } from './state.js';
@@ -80,6 +80,19 @@ function narration(parent, id, label, transcript) {
   parent.append(block);
 }
 
+function keeperBriefing(parent, clips) {
+  const card = el('div', '', 'keeper-briefing');
+  const portrait = el('img');
+  portrait.src = new URL('./assets/radio-keeper.webp', import.meta.url);
+  portrait.alt = '';
+  portrait.width = portrait.height = 72;
+  const controls = el('div');
+  controls.append(el('p', 'The Radio Keeper', 'keeper-name'));
+  clips.forEach(clip => narration(controls, ...clip));
+  card.append(portrait, controls);
+  parent.append(card);
+}
+
 function field(form, label, name, value, example, size) {
   const wrapper = el('label', label);
   const input = el('input');
@@ -101,8 +114,10 @@ function home(settings = false) {
   if (!settings) {
     const brand = el('p', 'Christmas Quest 2026', 'eyebrow');
     panel.prepend(brand);
-    narration(panel, schoolId + '-welcome', 'Play school welcome', school.welcome);
-    narration(panel, 'intro', 'Play the story', introduction);
+    keeperBriefing(panel, [
+      [schoolId + '-welcome', 'Play school welcome', school.welcome],
+      ['intro', 'Play the story', introduction]
+    ]);
   }
 
   const form = el('form', '', 'setup');
@@ -197,7 +212,9 @@ function missionEntry(index) {
   const actions = el('div', '', 'actions');
   button(step ? 'Continue mission' : 'Start mission', () => challenge(index, step), actions, 'gold');
   button('Back to village', showMap, actions);
-  narration(panel, 'repair-' + mission.id, 'Play the emergency briefing', mission.intro);
+  const briefing = ['repair-' + mission.id, 'Play the emergency briefing', mission.intro];
+  if (mission.id === 'fm') keeperBriefing(panel, [briefing]);
+  else narration(panel, ...briefing);
   panel.append(actions);
 }
 
@@ -209,6 +226,9 @@ function savedStep(mission) {
 function challenge(index, step) {
   const mission = missions[index];
   const question = mission.challenges[step];
+  const options = question.schoolLetter
+    ? question.options.map((line, i) => i === question.sequence[0] ? school.letterGreeting : line)
+    : question.options;
   const panel = screen(mission.name, mission.subtitle + ' · Repair ' + (step + 1) + ' of ' + mission.challenges.length, 'challenge ' + mission.id);
   const gauges = el('p', '', 'repair-gauge');
   for (let i=0; i<mission.challenges.length; i++) gauges.append(el('span',i<step?'◆':'◇',i<step?'lit':''));
@@ -217,7 +237,9 @@ function challenge(index, step) {
   if (mission.id === 'fm') {
     const dial = el('p','Signal unstable','radio-signal');
     dial.setAttribute('role','status');
-    panel.append(dial);
+    const station = el('div', '', 'radio-line');
+    station.append(dial, el('p', school.radioCall));
+    panel.append(station);
   }
   panel.append(el('h2', question.prompt, 'question'));
   if (question.props) {
@@ -233,7 +255,7 @@ function challenge(index, step) {
   if (question.audio) button('Play or replay the sound', () => hear(question.audio), panel, 'audio-clue');
   if (question.samples) {
     const clips = el('div','','actions sample-buttons');
-    question.samples.forEach((clip,i)=>button('Listen to '+question.options[i],()=>hear(clip),clips));
+    question.samples.forEach((clip,i)=>button('Listen to '+options[i],()=>hear(clip),clips));
     panel.append(clips);
   }
 
@@ -279,7 +301,7 @@ function challenge(index, step) {
   function finish(revealed = false) {
     lastIncorrect?.classList.remove('incorrect-choice');
     if (revealed && question.sequence) {
-      selected.replaceChildren(...question.sequence.map(i => el('li', question.options[i])));
+      selected.replaceChildren(...question.sequence.map(i => el('li', options[i])));
     }
     const answerButtons = choices.querySelectorAll('button');
     if (!question.sequence) answerButtons[question.answer].classList.add('correct-choice');
@@ -311,7 +333,7 @@ function challenge(index, step) {
   if (question.sequence) {
     choices.append(el('p', 'Choose one item at a time, starting with the first.', 'sequence-instruction'), selected);
   }
-  question.options.forEach((option, i) => {
+  options.forEach((option, i) => {
     const choice = button(option, event => {
     if (question.sequence) {
       if (question.sequence[picked] === i) {

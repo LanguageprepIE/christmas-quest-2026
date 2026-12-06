@@ -2,6 +2,8 @@ export const schools = {
   ardgillan: {
     name: 'Ardgillan Community College',
     credit: 'Sr. Martín',
+    radioCall: 'Ardgillan listening post · Balbriggan',
+    letterGreeting: 'Dear Ardgillan crew,',
     crest: 'ardgillan-crest.jpg',
     previousName: 'Ardgillan Community College',
     welcome: 'Welcome, Ardgillan Community College. The winter village has kept a light in the window for you. Come in, gather your class, and let the Christmas Quest begin.',
@@ -10,6 +12,8 @@ export const schools = {
   'st-marys': {
     name: 'St. Mary’s Diocesan School, Drogheda',
     credit: "Ann O'Neill",
+    radioCall: 'St. Mary’s listening post · Drogheda',
+    letterGreeting: 'Dear St. Mary’s crew,',
     crest: 'st-marys-crest.png',
     previousName: "St. Mary's DS, Drogheda",
     welcome: 'Welcome, Saint Mary’s Diocesan School, Drogheda. The winter village has kept a light in the window for you. Come in, gather your class, and let the Christmas Quest begin.',

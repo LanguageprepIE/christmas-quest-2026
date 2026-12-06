@@ -1,4 +1,4 @@
-import { schools, introduction } from './schools.js?v=keeper-1';
+import { schools, introduction } from './schools.js?v=uniforms-1';
 import { missions } from './missions.js?v=keeper-1';
 import { el, button } from './dom.js';
 import { playClip, startSound, stopClip, setMusic } from './audio.js';
@@ -83,9 +83,9 @@ function narration(parent, id, label, transcript) {
 function keeperBriefing(parent, clips) {
   const card = el('div', '', 'keeper-briefing');
   const portrait = el('img');
-  portrait.src = new URL('./assets/radio-keeper.webp', import.meta.url);
+  portrait.src = new URL('./assets/' + school.radioPortrait, import.meta.url);
   portrait.alt = '';
-  portrait.width = portrait.height = 72;
+  portrait.width = portrait.height = 88;
   const controls = el('div');
   controls.append(el('p', 'The Radio Keeper', 'keeper-name'));
   clips.forEach(clip => narration(controls, ...clip));
